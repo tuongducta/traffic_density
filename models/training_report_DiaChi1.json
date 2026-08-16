@@ -1,0 +1,16 @@
+{
+  "accuracy": 0.8461538461538461,
+  "precision": 0.8,
+  "recall": 0.9230769230769231,
+  "f1": 0.8571428571428571,
+  "n_train": 206,
+  "n_test": 52,
+  "n_positive_total": 129,
+  "n_negative_total": 129,
+  "n_frames": 7,
+  "pca_n_components": 206,
+  "best_params": {
+    "C": 1,
+    "gamma": "scale"
+  }
+}

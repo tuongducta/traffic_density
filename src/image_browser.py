@@ -1,0 +1,416 @@
+import argparse
+import csv
+import json
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk
+
+from PIL import Image, ImageTk
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_IMAGES_DIR = PROJECT_ROOT / "DataImages"
+LABEL_STATUS_DIR = PROJECT_ROOT / "data" / "label_status"
+VEHICLE_BOXES_DIR = PROJECT_ROOT / "data" / "vehicle_boxes"
+
+DISPLAY_MAX_SIZE = (900, 560)
+MIN_BOX_SIZE = 6  # px trên màn hình - box nhỏ hơn coi như click nhầm, bỏ qua
+
+DONE_MARK = "✓"  # ✓
+TODO_MARK = "○"  # ○
+DONE_COLOR = "#1a7f37"
+TODO_COLOR = "#000000"
+BOX_COLOR = "#ff3b30"
+DRAFT_BOX_COLOR = "#ffcc00"
+
+
+def images_dir(location: str) -> Path:
+    return DATA_IMAGES_DIR / location
+
+
+def list_frames(location: str) -> list[Path]:
+    return sorted(images_dir(location).glob("*.jpg"))
+
+
+def status_path(location: str) -> Path:
+    return LABEL_STATUS_DIR / f"{location}.json"
+
+
+def load_status(location: str) -> dict:
+    """Trả {tên_file: True/False}. File chưa có trong dict coi như chưa gán nhãn."""
+    path = status_path(location)
+    if not path.exists():
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_status(location: str, status: dict) -> None:
+    LABEL_STATUS_DIR.mkdir(parents=True, exist_ok=True)
+    with open(status_path(location), "w", encoding="utf-8") as f:
+        json.dump(status, f, ensure_ascii=False, indent=2)
+
+
+def boxes_path(location: str) -> Path:
+    return VEHICLE_BOXES_DIR / f"{location}.json"
+
+
+def boxes_csv_path(location: str) -> Path:
+    return VEHICLE_BOXES_DIR / f"{location}.csv"
+
+
+def load_boxes(location: str) -> dict:
+    """Trả {tên_file: [[x, y, w, h], ...]} theo toạ độ ảnh gốc (chưa resize)."""
+    path = boxes_path(location)
+    if not path.exists():
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_boxes(location: str, boxes: dict) -> None:
+    VEHICLE_BOXES_DIR.mkdir(parents=True, exist_ok=True)
+    with open(boxes_path(location), "w", encoding="utf-8") as f:
+        json.dump(boxes, f, ensure_ascii=False, indent=2)
+
+
+def export_boxes_csv(location: str, boxes: dict) -> tuple[Path, int]:
+    """Xuất toàn bộ box (mọi frame) ra 1 file CSV: frame,x,y,w,h. Trả (đường dẫn, số dòng)."""
+    VEHICLE_BOXES_DIR.mkdir(parents=True, exist_ok=True)
+    path = boxes_csv_path(location)
+    n_rows = 0
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["frame", "x", "y", "w", "h"])
+        for frame_name in sorted(boxes):
+            for x, y, w, h in boxes[frame_name]:
+                writer.writerow([frame_name, x, y, w, h])
+                n_rows += 1
+    return path, n_rows
+
+
+class ImageBrowser(tk.Tk):
+    def __init__(self, location: str):
+        super().__init__()
+        self.location = location
+        self.frames = list_frames(location)
+        if not self.frames:
+            raise FileNotFoundError(f"Không tìm thấy ảnh .jpg nào trong {images_dir(location)}")
+        self.index = 0
+        self.tk_image = None  # giữ reference tránh bị garbage-collected
+        self.status = load_status(location)  # {tên_file: True/False}
+        self.boxes = load_boxes(location)  # {tên_file: [[x, y, w, h], ...]} toạ độ ảnh gốc
+        self.scale = (1.0, 1.0)  # tỉ lệ ảnh hiển thị / ảnh gốc, cập nhật mỗi lần load ảnh
+        self._draw_start = None
+        self._draft_rect_id = None
+
+        self.title(f"Duyệt ảnh train - {location}")
+        self.geometry("1200x640")
+        self._build_ui()
+        self._show_index(0)
+
+    def _build_ui(self):
+        root = ttk.Frame(self, padding=8)
+        root.pack(fill=tk.BOTH, expand=True)
+
+        # --- Cột trái: danh sách ảnh ---
+        left = ttk.Frame(root)
+        left.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 8))
+
+        ttk.Label(left, text=f"Danh sách ảnh ({len(self.frames)})").pack(anchor=tk.W)
+
+        list_container = ttk.Frame(left)
+        list_container.pack(fill=tk.BOTH, expand=True)
+
+        scrollbar = ttk.Scrollbar(list_container, orient=tk.VERTICAL)
+        self.listbox = tk.Listbox(
+            list_container, width=28, yscrollcommand=scrollbar.set, exportselection=False
+        )
+        scrollbar.config(command=self.listbox.yview)
+        self.listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+        for p in self.frames:
+            self.listbox.insert(tk.END, p.name)
+        self._refresh_all_list_items()
+
+        legend = ttk.Label(
+            left, text=f"{DONE_MARK} đã gán nhãn   {TODO_MARK} chưa gán nhãn", foreground="#555555"
+        )
+        legend.pack(anchor=tk.W, pady=(4, 0))
+
+        self.listbox.bind("<<ListboxSelect>>", self._on_list_select)
+
+        # --- Cột phải: ảnh trung tâm + điều hướng ---
+        right = ttk.Frame(root)
+        right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        header = ttk.Frame(right)
+        header.pack(fill=tk.X, pady=(0, 4))
+        self.caption_var = tk.StringVar()
+        ttk.Label(header, textvariable=self.caption_var, font=("TkDefaultFont", 11, "bold")).pack(
+            side=tk.LEFT
+        )
+        self.status_var = tk.StringVar()
+        ttk.Label(header, textvariable=self.status_var, font=("TkDefaultFont", 11, "bold")).pack(
+            side=tk.RIGHT
+        )
+
+        canvas_holder = ttk.Frame(right)
+        canvas_holder.pack(fill=tk.BOTH, expand=True)
+        self.canvas = tk.Canvas(canvas_holder, background="#222", highlightthickness=0)
+        self.canvas.pack(anchor=tk.CENTER)
+        self.canvas.bind("<ButtonPress-1>", self._on_canvas_press)
+        self.canvas.bind("<B1-Motion>", self._on_canvas_drag)
+        self.canvas.bind("<ButtonRelease-1>", self._on_canvas_release)
+        self.canvas.bind("<ButtonPress-2>", self._on_canvas_right_click)
+        self.canvas.bind("<ButtonPress-3>", self._on_canvas_right_click)
+
+        ttk.Label(
+            right,
+            text="Kéo chuột trái để vẽ khung xe · Chuột phải vào khung để xoá",
+            foreground="#555555",
+        ).pack(anchor=tk.W, pady=(4, 0))
+
+        # --- Bảng thông tin box đã vẽ (dạng CSV: x, y, w, h) ---
+        info_row = ttk.Frame(right)
+        info_row.pack(fill=tk.X, pady=(6, 0))
+
+        tree_frame = ttk.Frame(info_row)
+        tree_frame.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        columns = ("stt", "x", "y", "w", "h")
+        self.box_tree = ttk.Treeview(
+            tree_frame, columns=columns, show="headings", height=5, selectmode="browse"
+        )
+        for col, text, width in (
+            ("stt", "STT", 40),
+            ("x", "x", 60),
+            ("y", "y", 60),
+            ("w", "w", 60),
+            ("h", "h", 60),
+        ):
+            self.box_tree.heading(col, text=text)
+            self.box_tree.column(col, width=width, anchor=tk.CENTER)
+        tree_scroll = ttk.Scrollbar(tree_frame, orient=tk.VERTICAL, command=self.box_tree.yview)
+        self.box_tree.configure(yscrollcommand=tree_scroll.set)
+        self.box_tree.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        tree_scroll.pack(side=tk.LEFT, fill=tk.Y)
+
+        tree_btns = ttk.Frame(info_row)
+        tree_btns.pack(side=tk.LEFT, padx=(8, 0), anchor=tk.N)
+        self.delete_box_btn = ttk.Button(
+            tree_btns, text="Xoá box đã chọn", command=self._delete_selected_box
+        )
+        self.delete_box_btn.pack(fill=tk.X)
+
+        status_bar = ttk.Frame(right)
+        status_bar.pack(fill=tk.X, pady=(8, 0))
+        self.confirm_btn = ttk.Button(status_bar, text="Xác nhận", command=self.confirm_label)
+        self.confirm_btn.pack(side=tk.LEFT)
+        self.relabel_btn = ttk.Button(status_bar, text="Đánh label lại", command=self.relabel)
+        self.relabel_btn.pack(side=tk.LEFT, padx=(8, 0))
+        self.save_csv_btn = ttk.Button(
+            status_bar, text="Xác nhận lưu label (CSV)", command=self._save_labels_csv
+        )
+        self.save_csv_btn.pack(side=tk.LEFT, padx=(8, 0))
+        self.box_count_var = tk.StringVar()
+        ttk.Label(status_bar, textvariable=self.box_count_var).pack(side=tk.LEFT, padx=(16, 0))
+
+        self.save_msg_var = tk.StringVar()
+        ttk.Label(right, textvariable=self.save_msg_var, foreground="#1a7f37").pack(
+            anchor=tk.W, pady=(2, 0)
+        )
+
+        nav = ttk.Frame(right)
+        nav.pack(fill=tk.X, pady=(8, 0))
+        self.back_btn = ttk.Button(nav, text="<< Back", command=self.show_prev)
+        self.back_btn.pack(side=tk.LEFT)
+        self.next_btn = ttk.Button(nav, text="Next >>", command=self.show_next)
+        self.next_btn.pack(side=tk.RIGHT)
+
+        self.bind("<Left>", lambda e: self.show_prev())
+        self.bind("<Right>", lambda e: self.show_next())
+
+    def _on_list_select(self, _event):
+        selection = self.listbox.curselection()
+        if selection:
+            self._show_index(selection[0])
+
+    def _is_labeled(self, idx: int) -> bool:
+        return bool(self.status.get(self.frames[idx].name, False))
+
+    def _refresh_list_item(self, idx: int):
+        name = self.frames[idx].name
+        labeled = self._is_labeled(idx)
+        mark = DONE_MARK if labeled else TODO_MARK
+        self.listbox.delete(idx)
+        self.listbox.insert(idx, f"{mark} {name}")
+        self.listbox.itemconfig(idx, fg=DONE_COLOR if labeled else TODO_COLOR)
+        self.listbox.selection_set(idx)
+
+    def _refresh_all_list_items(self):
+        for idx in range(len(self.frames)):
+            self._refresh_list_item(idx)
+
+    def _refresh_status_ui(self):
+        labeled = self._is_labeled(self.index)
+        name = self.frames[self.index].name
+        n_boxes = len(self.boxes.get(name, []))
+        status_text = "Đã gán nhãn" if labeled else "Chưa gán nhãn"
+        if labeled:
+            status_text += " (khoá - bấm 'Đánh label lại' để sửa)"
+        self.status_var.set(status_text)
+        self.box_count_var.set(f"Đã vẽ {n_boxes} xe")
+        self.confirm_btn.state(["disabled"] if labeled else ["!disabled"])
+        self.relabel_btn.state(["!disabled"] if labeled else ["disabled"])
+        self.delete_box_btn.state(["disabled"] if labeled else ["!disabled"])
+
+    def confirm_label(self):
+        name = self.frames[self.index].name
+        self.status[name] = True
+        save_status(self.location, self.status)
+        self._refresh_list_item(self.index)
+        self._refresh_status_ui()
+
+    def relabel(self):
+        name = self.frames[self.index].name
+        self.status[name] = False
+        save_status(self.location, self.status)
+        self._refresh_list_item(self.index)
+        self._refresh_status_ui()
+
+    # --- Vẽ khung xe trên canvas ---
+
+    def _redraw_boxes(self):
+        self.canvas.delete("box")
+        name = self.frames[self.index].name
+        sx, sy = self.scale
+        for x, y, w, h in self.boxes.get(name, []):
+            x1, y1, x2, y2 = x * sx, y * sy, (x + w) * sx, (y + h) * sy
+            self.canvas.create_rectangle(x1, y1, x2, y2, outline=BOX_COLOR, width=2, tags="box")
+        self._refresh_box_tree()
+
+    def _refresh_box_tree(self):
+        self.box_tree.delete(*self.box_tree.get_children())
+        name = self.frames[self.index].name
+        for i, (x, y, w, h) in enumerate(self.boxes.get(name, []), start=1):
+            self.box_tree.insert("", tk.END, iid=str(i - 1), values=(i, x, y, w, h))
+
+    def _delete_selected_box(self):
+        if self._is_labeled(self.index):
+            return
+        selection = self.box_tree.selection()
+        if not selection:
+            return
+        self._remove_box_at(int(selection[0]))
+
+    def _remove_box_at(self, i: int):
+        name = self.frames[self.index].name
+        box_list = self.boxes.get(name, [])
+        if 0 <= i < len(box_list):
+            del box_list[i]
+            save_boxes(self.location, self.boxes)
+            self._redraw_boxes()
+            self._refresh_status_ui()
+
+    def _save_labels_csv(self):
+        path, n_rows = export_boxes_csv(self.location, self.boxes)
+        try:
+            shown_path = path.relative_to(PROJECT_ROOT)
+        except ValueError:
+            shown_path = path
+        self.save_msg_var.set(f"Đã lưu {n_rows} dòng nhãn xe vào {shown_path}")
+
+    def _on_canvas_press(self, event):
+        if self._is_labeled(self.index):
+            return
+        self._draw_start = (event.x, event.y)
+        self._draft_rect_id = self.canvas.create_rectangle(
+            event.x, event.y, event.x, event.y, outline=DRAFT_BOX_COLOR, width=2, dash=(4, 2)
+        )
+
+    def _on_canvas_drag(self, event):
+        if self._draft_rect_id is None:
+            return
+        x0, y0 = self._draw_start
+        self.canvas.coords(self._draft_rect_id, x0, y0, event.x, event.y)
+
+    def _on_canvas_release(self, event):
+        if self._draft_rect_id is None:
+            return
+        self.canvas.delete(self._draft_rect_id)
+        self._draft_rect_id = None
+        x0, y0 = self._draw_start
+        x1, x2 = sorted((x0, event.x))
+        y1, y2 = sorted((y0, event.y))
+        if (x2 - x1) < MIN_BOX_SIZE or (y2 - y1) < MIN_BOX_SIZE:
+            return  # kéo quá nhỏ / click nhầm - bỏ qua
+
+        sx, sy = self.scale
+        box = [round(x1 / sx), round(y1 / sy), round((x2 - x1) / sx), round((y2 - y1) / sy)]
+        name = self.frames[self.index].name
+        self.boxes.setdefault(name, []).append(box)
+        save_boxes(self.location, self.boxes)
+        self._redraw_boxes()
+        self._refresh_status_ui()
+
+    def _on_canvas_right_click(self, event):
+        if self._is_labeled(self.index):
+            return
+        name = self.frames[self.index].name
+        box_list = self.boxes.get(name, [])
+        if not box_list:
+            return
+        sx, sy = self.scale
+        ox, oy = event.x / sx, event.y / sy
+        for i in range(len(box_list) - 1, -1, -1):  # ưu tiên box vẽ sau cùng nếu chồng nhau
+            x, y, w, h = box_list[i]
+            if x <= ox <= x + w and y <= oy <= y + h:
+                self._remove_box_at(i)
+                return
+
+    def show_prev(self):
+        if self.index > 0:
+            self._show_index(self.index - 1)
+
+    def show_next(self):
+        if self.index < len(self.frames) - 1:
+            self._show_index(self.index + 1)
+
+    def _show_index(self, idx: int):
+        self.index = idx
+        path = self.frames[idx]
+
+        self.listbox.selection_clear(0, tk.END)
+        self.listbox.selection_set(idx)
+        self.listbox.see(idx)
+
+        img = Image.open(path)
+        orig_w, orig_h = img.size
+        img.thumbnail(DISPLAY_MAX_SIZE, Image.LANCZOS)
+        disp_w, disp_h = img.size
+        self.scale = (disp_w / orig_w, disp_h / orig_h)
+
+        self.tk_image = ImageTk.PhotoImage(img)
+        self.canvas.config(width=disp_w, height=disp_h)
+        self.canvas.delete("all")
+        self.canvas.create_image(0, 0, anchor=tk.NW, image=self.tk_image)
+        self._redraw_boxes()
+
+        self.caption_var.set(f"[{idx + 1}/{len(self.frames)}] {path.name}")
+        self.back_btn.state(["disabled"] if idx == 0 else ["!disabled"])
+        self.next_btn.state(["disabled"] if idx == len(self.frames) - 1 else ["!disabled"])
+        self.save_msg_var.set("")
+        self._refresh_status_ui()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="GUI duyệt ảnh train theo địa chỉ camera.")
+    parser.add_argument("--location", default="DiaChi1")
+    args = parser.parse_args()
+
+    app = ImageBrowser(args.location)
+    app.mainloop()
+
+
+if __name__ == "__main__":
+    main()
