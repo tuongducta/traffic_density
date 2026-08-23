@@ -3,10 +3,18 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 DATA_IMAGES_DIR = PROJECT_ROOT / "DataImages"
+TEST_IMAGES_DIR = PROJECT_ROOT / "test_images"
 DATA_DIR = PROJECT_ROOT / "data"
 LABEL_STATUS_DIR = DATA_DIR / "label_status"
 VEHICLE_BOXES_DIR = DATA_DIR / "vehicle_boxes"
+DENSITY_LABELS_DIR = DATA_DIR / "density_labels"
+ROI_DIR = DATA_DIR / "roi"
 MODELS_DIR = PROJECT_ROOT / "models"
+OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+DETECT_OUTPUT_DIR = OUTPUTS_DIR / "detect_test"
+DENSITY_MASK_OUTPUT_DIR = OUTPUTS_DIR / "density_masks"
+DETECT_DENSITY_OUTPUT_DIR = OUTPUTS_DIR / "detect_density"
+LOG_DIR = OUTPUTS_DIR / "logs"
 
 DEFAULT_LOCATION = "DiaChi1"
 
@@ -17,12 +25,52 @@ def images_dir(location: str = DEFAULT_LOCATION) -> Path:
     return DATA_IMAGES_DIR / location
 
 
+def test_images_dir(location: str = DEFAULT_LOCATION) -> Path:
+    return TEST_IMAGES_DIR / location
+
+
+def detect_output_dir(location: str = DEFAULT_LOCATION) -> Path:
+    return DETECT_OUTPUT_DIR / location
+
+
+def density_mask_output_dir(location: str = DEFAULT_LOCATION) -> Path:
+    return DENSITY_MASK_OUTPUT_DIR / location
+
+
+def detect_density_output_dir(location: str = DEFAULT_LOCATION) -> Path:
+    return DETECT_DENSITY_OUTPUT_DIR / location
+
+
+def log_path(name: str, location: str = DEFAULT_LOCATION) -> Path:
+    return LOG_DIR / f"{name}_{location}.log.txt"
+
+
 def label_status_path(location: str = DEFAULT_LOCATION) -> Path:
     return LABEL_STATUS_DIR / f"{location}.json"
 
 
 def boxes_csv_path(location: str = DEFAULT_LOCATION) -> Path:
     return VEHICLE_BOXES_DIR / f"{location}.csv"
+
+
+def density_labels_path(location: str = DEFAULT_LOCATION) -> Path:
+    return DENSITY_LABELS_DIR / f"{location}.json"
+
+
+def roi_path(location: str = DEFAULT_LOCATION) -> Path:
+    return ROI_DIR / f"{location}.json"
+
+
+def density_model_path(location: str = DEFAULT_LOCATION) -> Path:
+    return MODELS_DIR / f"density_svm_{location}.joblib"
+
+
+def density_training_report_path(location: str = DEFAULT_LOCATION) -> Path:
+    return MODELS_DIR / f"density_training_report_{location}.json"
+
+
+def density_confusion_matrix_path(location: str = DEFAULT_LOCATION) -> Path:
+    return MODELS_DIR / f"density_confusion_matrix_{location}.png"
 
 
 def model_path(location: str = DEFAULT_LOCATION) -> Path:
@@ -53,3 +101,23 @@ NEG_MAX_IOU = 0.1  # patch nền bị loại nếu chồng lấn (IoU) với b�
 NEG_SIZE_JITTER = (0.85, 1.15)  # co giãn ngẫu nhiên kích thước box nền quanh box xe cùng frame
 
 RANDOM_STATE = 42
+
+# ---- Stage 5: phân loại mật độ (bình thường/đông xe/kẹt xe) từ mask nhị phân
+# (nền đen, box xe tô trắng) của cả frame, nhãn lấy từ cột label_id của file
+# DataSet - <ngày>.csv (xem src/import_dataset.py). ----
+DENSITY_LABEL_NAMES = {0: "Bình thường", 1: "Đông xe", 2: "Kẹt xe"}
+DENSITY_MASK_GRID = (16, 16)  # kích thước mask sau khi resize, dùng làm đặc trưng
+DENSITY_PCA_N_COMPONENTS = 32
+
+# ---- Stage 4: quét sliding-window để tự phát hiện xe trên cả khung hình ----
+# Kích thước cửa sổ (w, h) lấy theo percentile 10/25/50/75/90/99 (trong ROI), tính
+# từ phân bố box xe thật trong data/vehicle_boxes/DiaChi1.csv — cập nhật 2026-08-23
+# sau khi dữ liệu tăng lên 574 box trong ROI (trước đó chỉ tính từ 3 box, quá cũ:
+# cỡ lớn nhất chỉ 100x65 trong khi xe/xe máy gần camera thực tế cao tới 184px và
+# CAO hơn RỘNG — bỏ sót gần hết xe lớn/gần camera vì không cửa sổ nào đủ lớn/đúng
+# tỉ lệ để bắt được). Cần tính lại theo chu kỳ khi label thêm nhiều dữ liệu mới
+# (xem hướng dẫn trong README.md).
+WINDOW_SIZES = [(9, 16), (13, 22), (19, 31), (27, 42), (46, 54), (82, 94)]
+WINDOW_STRIDE_RATIO = 0.5  # bước trượt = tỉ lệ này * chiều rộng cửa sổ (tối thiểu 8px)
+SVM_SCORE_THRESHOLD = 0.6  # decision_function > ngưỡng này mới coi là "xe" (0 = biên phân loại)
+NMS_IOU_THRESHOLD = 0.3  # gộp các box trùng nhau nhiều (IoU > ngưỡng) về 1 box điểm cao nhất

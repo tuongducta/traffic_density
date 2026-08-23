@@ -19,6 +19,25 @@ data/
                               frame,x,y,w,h, 1 dòng/box), sinh ra khi bấm nút
                               "Xác nhận lưu label (CSV)" — đây là input để
                               train_svm.py xây dataset.
+  density_labels/DiaChi1.json nhãn mật độ cả frame — {tên_file: label_id},
+                              label_id: 0=Bình thường, 1=Đông xe, 2=Kẹt xe (xem
+                              DENSITY_LABEL_NAMES trong src/config.py). Sinh ra
+                              từ cột label_id của file DataSet - <ngày>.csv qua
+                              src/import_dataset.py — đây là input để
+                              train_density.py xây dataset.
+  roi/DiaChi1.json           vùng ROI (đa giác, toạ độ ảnh gốc) giới hạn khu
+                              vực cần nhận diện xe/mật độ (vd chỉ mặt đường, bỏ
+                              vỉa hè/biển hiệu/nhà cửa xung quanh), cộng thêm
+                              các "vùng loại trừ" BÊN TRONG ROI (vd vạch kẻ
+                              đường, mũi tên sơn trên mặt đường hay bị nhận
+                              nhầm thành xe) — {"include": [[x,y], ...]|null,
+                              "exclude": [[[x,y], ...], ...]} (0 hoặc nhiều
+                              vùng loại trừ). Vẽ 1 LẦN cho cả location (dùng
+                              chung mọi frame, không phải vẽ lại từng ảnh) bằng
+                              nút "Vẽ ROI"/"Vẽ vùng loại trừ" trong
+                              image_browser.py. Chưa vẽ gì thì mọi nơi coi như
+                              không giới hạn (dùng cả ảnh). Đọc được cả file cũ
+                              chỉ có "points" (từ trước khi có vùng loại trừ).
 
 models/
   vehicle_svm_DiaChi1.joblib bundle model đã train: {"scaler", "pca", "svm",
@@ -27,6 +46,12 @@ models/
   training_report_DiaChi1.json  accuracy/precision/recall/f1 + tham số train
                               tốt nhất của lần train gần nhất.
   confusion_matrix_DiaChi1.png  ảnh confusion matrix (nền/xe) trên tập test.
+  density_svm_DiaChi1.joblib bundle model phân loại mật độ đã train: {"scaler",
+                              "pca", "svm", "label_names"}.
+  density_training_report_DiaChi1.json  accuracy/precision/recall/f1 (macro) +
+                              tham số train tốt nhất của lần train mật độ gần nhất.
+  density_confusion_matrix_DiaChi1.png  ảnh confusion matrix (bình thường/đông
+                              xe/kẹt xe) trên tập test.
 
 src/
   config.py                  đường dẫn + tham số dùng chung: kích thước patch
@@ -40,20 +65,121 @@ src/
                               tâm, next/back, vẽ/xoá box xe bằng chuột, bảng
                               hiển thị toạ độ box đã vẽ, nút Xác nhận/Đánh
                               label lại, nút xuất CSV. Nguồn thật của mọi
-                              file trong data/.
+                              file trong data/. Có thêm 2 hàng nút: "Vẽ ROI"/
+                              "Xong ROI"/"Xoá ROI" (vùng bao ngoài, đa giác
+                              xanh lá) và "Vẽ vùng loại trừ"/"Xong vùng loại
+                              trừ"/"Xoá vùng loại trừ" (vùng cấm BÊN TRONG ROI,
+                              đa giác cam, vẽ được nhiều vùng — dùng để khoanh
+                              vạch kẻ đường/mũi tên hay bị nhận nhầm thành xe).
+                              Click từng điểm trên canvas để vẽ đa giác (≥3
+                              điểm), chuột phải xoá điểm cuối đang vẽ dở — vẽ 1
+                              lần, áp dụng cho MỌI frame của location đó, lưu
+                              roi/<location>.json.
+  roi.py                     I/O + hình học cho ROI (vùng bao ngoài + vùng
+                              loại trừ): load_roi/save_roi/delete_roi (đọc/ghi
+                              roi/<location>.json, dạng {"include":...,
+                              "exclude":[...]}), roi_mask (mask nhị phân —
+                              trong vùng include VÀ không trong bất kỳ vùng
+                              exclude nào), roi_bounding_box (bao quanh vùng
+                              include), box_in_roi (box có tâm thoả điều kiện
+                              trên không), has_roi — dùng chung bởi
+                              image_browser.py, features.py,
+                              density_features.py, detect.py.
   features.py                đọc vehicle_boxes/<location>.csv (chỉ lấy frame
                               đã Xác nhận), cắt patch xe từ mỗi box (label=1),
                               TỰ SINH patch nền ngẫu nhiên không đè lên box xe
                               (label=0) vì người dùng chỉ vẽ box xe chứ không
                               gán nhãn nền, trích đặc trưng HOG cho từng patch,
-                              fit StandardScaler + PCA.
+                              fit StandardScaler + PCA. Patch nền chỉ sinh
+                              trong vùng ROI nếu location đã vẽ ROI (tránh học
+                              nhầm nền là vỉa hè/biển hiệu); cảnh báo nếu có
+                              box xe đã gán nhãn nằm ngoài ROI.
   train_svm.py                CLI train: gọi features.py xây dataset, train/
                               test split, GridSearchCV SVM (kernel rbf), lưu
                               model + report + confusion matrix vào models/.
+  import_dataset.py           CLI nhập nhãn từ file export ngoài dạng
+                              "DataSet - <ngày>.csv" (cột filename, box_confirmed,
+                              boxes multi-line "x=.., y=.., w=.., h=..", label_id
+                              mật độ, ví dụ vehicle_boxes/DataSet - 2026-07-31.csv)
+                              — gộp các dòng box_confirmed=TRUE vào
+                              vehicle_boxes/<location>.csv (ghi đè box của frame
+                              trùng tên), đánh dấu Xác nhận trong
+                              label_status/<location>.json, và gộp label_id vào
+                              density_labels/<location>.json. Frame nào chưa có
+                              ảnh gốc trong DataImages/<location>/ thì bị bỏ qua
+                              hoàn toàn (in cảnh báo) — chạy lại lệnh này sau khi
+                              bổ sung ảnh để nhập nốt.
+  density_features.py         [Stage 5] với mỗi frame có nhãn mật độ: vẽ toàn bộ
+                              box xe thành mask nhị phân (nền đen, box tô trắng)
+                              cùng kích thước ảnh gốc, resize mask về
+                              DENSITY_MASK_GRID (=gộp trung bình theo ô lưới nhờ
+                              cv2.INTER_AREA) rồi thêm tỉ lệ diện tích bị che làm
+                              đặc trưng — dùng chung StandardScaler/PCA với
+                              features.py (fit_scaler_pca/transform_scaler_pca).
+                              Nếu location đã vẽ ROI: mask bị cắt về đúng
+                              bounding box của ROI trước khi resize, và tỉ lệ
+                              diện tích bị che tính trên diện tích ROI (không
+                              phải cả ảnh) — tránh bị pha loãng bởi vùng ngoài.
+  train_density.py            CLI train: gọi density_features.py xây dataset,
+                              train/test split (test_size = số lớp khi dữ liệu
+                              còn ít, để stratify không vỡ), GridSearchCV SVM
+                              (kernel rbf, 3 lớp: Bình thường/Đông xe/Kẹt xe),
+                              lưu model + report + confusion matrix vào models/.
+                              Báo lỗi rõ ràng nếu thiếu ≥3 frame/lớp mật độ.
+  detect.py                   CLI test: quét sliding-window trên ảnh chưa từng
+                              train (test_images/<location>/) bằng model
+                              vehicle_svm — chỉ quét trong vùng ROI, bỏ qua cả
+                              vùng loại trừ nếu có (tránh nhận nhầm vỉa hè/biển
+                              hiệu/nhà cửa NGOÀI ROI lẫn vạch kẻ đường/mũi tên
+                              BÊN TRONG ROI), vẽ viền ROI (xanh lá) + viền vùng
+                              loại trừ (cam) lên ảnh output để kiểm tra trực
+                              quan. Ghi thêm chỉ số mật độ dạng số (occupancy
+                              ratio, 0..1) vào log và cột occupancy_ratio của
+                              bảng tổng hợp, không chỉ nhãn phân loại — vẽ box
+                              phát hiện được lên ảnh (lưu
+                              outputs/detect_test/<location>/). Đồng thời vẽ
+                              mask nhị phân từ các box đó (giống hệt
+                              density_features.build_occupancy_mask) và phân
+                              loại mật độ bằng model density_svm nếu đã có (lưu
+                              outputs/density_masks/<location>/*.png, in kèm
+                              nhãn mật độ trên ảnh); nếu chưa train model mật độ
+                              thì vẫn vẽ mask nhưng ghi "chưa có model mật độ".
+                              Còn lưu thêm outputs/detect_density/<location>/ —
+                              ảnh gốc có cả box xe LẪN dòng chữ mật độ trên cùng
+                              1 ảnh (khác 2 loại ảnh trên: box riêng, mask riêng).
+                              Mọi dòng chữ nhãn (số xe, mật độ) vẽ nền trắng chữ
+                              xanh dương, neo góc trên PHẢI ảnh để không đè lên
+                              timestamp gốc của camera (thường ở góc trên trái).
+                              Lưu bảng tổng hợp (frame, n_detected,
+                              density_label) vào
+                              outputs/detect_test/<location>_summary.csv. Ghi
+                              log ra outputs/logs/detect_<location>.log.txt
+                              (đồng thời in console) — format
+                              "[dd/mm/YYYY HH:MM:SS][detect][LEVEL]: message".
+  clean_outputs.py             class DetectOutputCleaner: xoá toàn bộ output
+                              detect.py sinh ra cho 1 location (2 loại ảnh, ảnh
+                              gộp, bảng tổng hợp, log) chỉ bằng 1 lệnh — khỏi
+                              phải tự vào từng thư mục outputs/ xoá tay. Chạy
+                              lại nhiều lần không lỗi (bỏ qua mục đã xoá).
 
-image_browser.py (ở gốc)     launcher ngắn gọn — chỉ gọi src/image_browser.py,
-                              để chạy được bằng `python image_browser.py` thay
-                              vì `python -m src.image_browser`.
+outputs/
+  detect_test/<location>/     ảnh test đã vẽ box xe phát hiện được (từ detect.py).
+  density_masks/<location>/   ảnh mask nhị phân (nền đen, box xe tô trắng) +
+                              nhãn mật độ, PNG (không nén mất dữ liệu để mask
+                              giữ đúng 2 màu, JPEG sẽ làm nhoè viền) — từ
+                              detect.py.
+  detect_density/<location>/  ảnh gốc + box xe + dòng chữ mật độ gộp chung 1
+                              ảnh — từ detect.py.
+  logs/                       file log .txt của các script CLI (hiện chỉ
+                              detect.py có) — detect_<location>.log.txt.
+
+image_browser.py, detect.py,
+train_svm.py, train_density.py,
+import_dataset.py, clean_outputs.py
+(ở gốc)                      launcher ngắn gọn — mỗi file chỉ gọi main() của
+                              module cùng tên trong src/, để chạy được bằng vd
+                              `python train_svm.py --location DiaChi1` thay vì
+                              `python -m src.train_svm --location DiaChi1`.
 
 .venv/                       môi trường Python đã cài sẵn (cv2, numpy, pandas,
                               scikit-learn, scikit-image, joblib, matplotlib,
@@ -66,9 +192,62 @@ image_browser.py (ở gốc)     launcher ngắn gọn — chỉ gọi src/image
 python image_browser.py --location DiaChi1
 ```
 
-### 2. Run Training model
+Nên vẽ **ROI** trước (nút "Vẽ ROI" — click từng điểm quanh khu vực đường thật,
+bấm "Xong ROI" khi đủ ≥3 điểm, chuột phải xoá điểm cuối nếu vẽ nhầm). Nếu bên
+trong ROI còn vạch kẻ đường/mũi tên sơn trên mặt đường hay bị nhận nhầm thành
+xe, khoanh thêm **vùng loại trừ** (nút "Vẽ vùng loại trừ" — vẽ tương tự, có
+thể vẽ nhiều vùng cho từng vạch/mũi tên riêng biệt). Chỉ cần vẽ 1 lần cho cả
+location, áp dụng cho mọi frame — giúp train + detect không bị nhiễu bởi vỉa
+hè/biển hiệu/nhà cửa ngoài ROI lẫn vạch kẻ/mũi tên bên trong ROI.
+
+### 2. Nhập nhãn từ file DataSet export ngoài (tuỳ chọn)
 
 ```bash
-python -m src.train_svm --location DiaChi1
+python import_dataset.py --location DiaChi1
+```
+
+Quét mọi file `data/vehicle_boxes/DataSet*.csv`, gộp các frame box_confirmed=TRUE
+vào `vehicle_boxes/DiaChi1.csv` + đánh dấu Xác nhận trong `label_status/DiaChi1.json`,
+đồng thời gộp nhãn mật độ (cột `label_id`) vào `density_labels/DiaChi1.json`.
+Frame chưa có ảnh gốc trong `DataImages/DiaChi1/` sẽ bị bỏ qua hoàn toàn kèm cảnh báo.
+
+### 3. Train model phân loại xe/nền (patch)
+
+```bash
+python train_svm.py --location DiaChi1
 ```
 Chạy xong thì nó lưu model vào thư mục này:  `models/vehicle_svm_DiaChi1.joblib`.
+
+### 4. Train model phân loại mật độ (bình thường/đông xe/kẹt xe)
+
+```bash
+python train_density.py --location DiaChi1
+```
+
+Cần mỗi lớp mật độ (Bình thường/Đông xe/Kẹt xe) có ít nhất 3 frame đã nhập qua
+bước 2, nếu không sẽ báo lỗi rõ ràng thiếu bao nhiêu. Chạy xong lưu model vào
+`models/density_svm_DiaChi1.joblib`.
+
+### 5. Test/detect: vẽ box xe + mask mật độ trên ảnh chưa train
+
+```bash
+python detect.py --location DiaChi1
+```
+
+Quét `test_images/DiaChi1/`, vẽ box xe phát hiện được vào
+`outputs/detect_test/DiaChi1/`, vẽ mask trắng/đen của các box đó và phân loại
+mật độ (nếu đã train ở bước 4) vào `outputs/density_masks/DiaChi1/`, và vẽ ảnh
+gộp (box xe + chữ mật độ trên cùng 1 ảnh) vào `outputs/detect_density/DiaChi1/`.
+Bảng tổng hợp `outputs/detect_test/DiaChi1_summary.csv` có thêm cột
+`occupancy_ratio` (chỉ số mật độ dạng số 0..1, không chỉ nhãn phân loại). Log
+ghi ra `outputs/logs/detect_DiaChi1.log.txt`.
+
+### 6. Dọn output test cũ trước khi test lại (tuỳ chọn)
+
+```bash
+python clean_outputs.py --location DiaChi1
+```
+
+Xoá sạch output của bước 5 cho location đó (2 loại ảnh, ảnh gộp, bảng tổng
+hợp, log) — dùng khi thay bộ ảnh mới vào `test_images/DiaChi1/` và muốn chạy
+lại bước 5 từ đầu, không lẫn output cũ.

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="a748fcec-576c-44dd-8afe-e0c07378edeb" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142103.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142113.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142123.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142133.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142154.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142204.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142214.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142224.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142234.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142254.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142304.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142314.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142324.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142335.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142355.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142405.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142415.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142425.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142435.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142455.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142505.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142515.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142525.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142535.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142556.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142606.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142616.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142626.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142646.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142656.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142706.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142716.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142726.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142746.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/DataImages/DiaChi1/20260728_142756.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/label_status/DiaChi1.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/vehicle_boxes/DiaChi1.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/vehicle_boxes/DiaChi1.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/geometry.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/geometry.py" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="35230" />
+    <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0001915488520257" />
+      <entry key="MS500" value="1.1804961855107494" />
+      <entry key="S2" value="1.7262971540737109" />
+      <entry key="S5" value="2.402058703871196" />
+      <entry key="S10" value="3.36635087864721" />
+      <entry key="S30" value="8.01961634735895" />
+      <entry key="S60" value="13.96054445888324" />
+      <entry key="M2" value="20.16866358507675" />
+      <entry key="M5" value="25.915438847204662" />
+      <entry key="M10" value="28.310786531187496" />
+      <entry key="M15" value="29.1727072037569" />
+      <entry key="M30" value="30.068628465251443" />
+      <entry key="H1" value="30.52978986223828" />
+      <entry key="H2" value="30.76375198030184" />
+      <entry key="H4" value="30.88158875603312" />
+      <entry key="D1" value="30.980224771371525" />
+      <entry key="W1" value="30.99717398555597" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9462339076137212" />
+      <entry key="MS500" value="1.1664893107722902" />
+      <entry key="S2" value="1.7206012323823898" />
+      <entry key="S5" value="2.398888043916329" />
+      <entry key="S10" value="3.364175423793841" />
+      <entry key="S30" value="8.017539503325292" />
+      <entry key="S60" value="13.95833305982028" />
+      <entry key="M2" value="20.166879299994783" />
+      <entry key="M5" value="25.91446212143378" />
+      <entry key="M10" value="28.310242251700505" />
+      <entry key="M15" value="29.172330851498135" />
+      <entry key="M30" value="30.068433251210344" />
+      <entry key="H1" value="30.52969043970217" />
+      <entry key="H2" value="30.763701807971103" />
+      <entry key="H4" value="30.881563553692693" />
+      <entry key="D1" value="30.980220554768316" />
+      <entry key="W1" value="30.99717338278602" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3HLmpHfXlrH5DEgh596ObHS6Ryq" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.image_browser.executor": "Run",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "to.speed.mode.migration.done": "true",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RunManager">
+    <configuration name="image_browser" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="MatDoPhuongTienGiaoThong" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/image_browser.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Python.image_browser" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-37e91769500f-intellij.indexing.shared.core-IU-261.26222.65" />
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-IU-261.26222.65" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="a748fcec-576c-44dd-8afe-e0c07378edeb" name="Changes" comment="" />
+      <created>1785655907357</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1785655907357</updated>
+      <workItem from="1785655908635" duration="5383000" />
+      <workItem from="1785742400791" duration="14137000" />
+      <workItem from="1786254035883" duration="17652000" />
+      <workItem from="1786353882903" duration="7000" />
+      <workItem from="1786847712361" duration="20907000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

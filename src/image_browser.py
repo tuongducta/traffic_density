@@ -7,6 +7,8 @@ from tkinter import ttk
 
 from PIL import Image, ImageTk
 
+from src.roi import delete_roi, load_roi, save_roi
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_IMAGES_DIR = PROJECT_ROOT / "DataImages"
 LABEL_STATUS_DIR = PROJECT_ROOT / "data" / "label_status"
@@ -14,6 +16,7 @@ VEHICLE_BOXES_DIR = PROJECT_ROOT / "data" / "vehicle_boxes"
 
 DISPLAY_MAX_SIZE = (900, 560)
 MIN_BOX_SIZE = 6  # px trên màn hình - box nhỏ hơn coi như click nhầm, bỏ qua
+MIN_ROI_POINTS = 3
 
 DONE_MARK = "✓"  # ✓
 TODO_MARK = "○"  # ○
@@ -21,6 +24,10 @@ DONE_COLOR = "#1a7f37"
 TODO_COLOR = "#000000"
 BOX_COLOR = "#ff3b30"
 DRAFT_BOX_COLOR = "#ffcc00"
+ROI_COLOR = "#00b050"
+ROI_DRAFT_COLOR = "#2e8b57"
+ROI_EXCLUDE_COLOR = "#ff8c00"
+ROI_EXCLUDE_DRAFT_COLOR = "#cc7000"
 
 
 def images_dir(location: str) -> Path:
@@ -103,6 +110,11 @@ class ImageBrowser(tk.Tk):
         self._draw_start = None
         self._draft_rect_id = None
 
+        # {"include": [(x,y),...]|None, "exclude": [[(x,y),...], ...]} toạ độ ảnh gốc, dùng chung mọi frame
+        self.roi_data = load_roi(location)
+        self.roi_draw_mode: str | None = None  # None | "include" | "exclude"
+        self.roi_draft: list[tuple[int, int]] = []
+
         self.title(f"Duyệt ảnh train - {location}")
         self.geometry("1200x640")
         self._build_ui()
@@ -170,6 +182,38 @@ class ImageBrowser(tk.Tk):
             text="Kéo chuột trái để vẽ khung xe · Chuột phải vào khung để xoá",
             foreground="#555555",
         ).pack(anchor=tk.W, pady=(4, 0))
+
+        # --- Vùng ROI (khu vực cần nhận diện xe/mật độ, dùng chung mọi frame) ---
+        roi_bar = ttk.Frame(right)
+        roi_bar.pack(fill=tk.X, pady=(4, 0))
+        self.roi_btn = ttk.Button(roi_bar, text="Vẽ ROI", command=self._toggle_roi_include_mode)
+        self.roi_btn.pack(side=tk.LEFT)
+        self.roi_finish_btn = ttk.Button(roi_bar, text="Xong ROI", command=self._finish_roi_include)
+        self.roi_finish_btn.pack(side=tk.LEFT, padx=(8, 0))
+        self.roi_clear_btn = ttk.Button(roi_bar, text="Xoá ROI", command=self._clear_roi_include)
+        self.roi_clear_btn.pack(side=tk.LEFT, padx=(8, 0))
+
+        # --- Vùng loại trừ bên trong ROI (vd vạch kẻ đường, mũi tên sơn trên mặt
+        # đường hay bị nhận nhầm thành xe) — có thể vẽ nhiều vùng ---
+        exclude_bar = ttk.Frame(right)
+        exclude_bar.pack(fill=tk.X, pady=(4, 0))
+        self.exclude_btn = ttk.Button(
+            exclude_bar, text="Vẽ vùng loại trừ", command=self._toggle_roi_exclude_mode
+        )
+        self.exclude_btn.pack(side=tk.LEFT)
+        self.exclude_finish_btn = ttk.Button(
+            exclude_bar, text="Xong vùng loại trừ", command=self._finish_roi_exclude
+        )
+        self.exclude_finish_btn.pack(side=tk.LEFT, padx=(8, 0))
+        self.exclude_clear_btn = ttk.Button(
+            exclude_bar, text="Xoá vùng loại trừ", command=self._clear_roi_exclude
+        )
+        self.exclude_clear_btn.pack(side=tk.LEFT, padx=(8, 0))
+
+        self.roi_status_var = tk.StringVar()
+        ttk.Label(right, textvariable=self.roi_status_var, foreground="#555555").pack(
+            anchor=tk.W, pady=(2, 0)
+        )
 
         # --- Bảng thông tin box đã vẽ (dạng CSV: x, y, w, h) ---
         info_row = ttk.Frame(right)
@@ -289,6 +333,118 @@ class ImageBrowser(tk.Tk):
             self.canvas.create_rectangle(x1, y1, x2, y2, outline=BOX_COLOR, width=2, tags="box")
         self._refresh_box_tree()
 
+    # --- Vẽ vùng ROI + vùng loại trừ (dùng chung mọi frame của location) ---
+
+    def _toggle_roi_include_mode(self):
+        self.roi_draw_mode = None if self.roi_draw_mode == "include" else "include"
+        self.roi_draft = []
+        self.roi_btn.config(text="Huỷ vẽ ROI" if self.roi_draw_mode == "include" else "Vẽ ROI")
+        self.exclude_btn.config(text="Vẽ vùng loại trừ")
+        self._redraw_roi()
+        self._update_roi_status()
+
+    def _toggle_roi_exclude_mode(self):
+        self.roi_draw_mode = None if self.roi_draw_mode == "exclude" else "exclude"
+        self.roi_draft = []
+        self.exclude_btn.config(
+            text="Huỷ vẽ vùng loại trừ" if self.roi_draw_mode == "exclude" else "Vẽ vùng loại trừ"
+        )
+        self.roi_btn.config(text="Vẽ ROI")
+        self._redraw_roi()
+        self._update_roi_status()
+
+    def _finish_roi_include(self):
+        if self.roi_draw_mode != "include" or len(self.roi_draft) < MIN_ROI_POINTS:
+            return
+        self.roi_data["include"] = list(self.roi_draft)
+        save_roi(self.location, self.roi_data["include"], self.roi_data["exclude"])
+        self.roi_draw_mode = None
+        self.roi_draft = []
+        self.roi_btn.config(text="Vẽ ROI")
+        self._redraw_roi()
+        self._update_roi_status()
+
+    def _finish_roi_exclude(self):
+        if self.roi_draw_mode != "exclude" or len(self.roi_draft) < MIN_ROI_POINTS:
+            return
+        self.roi_data["exclude"].append(list(self.roi_draft))
+        save_roi(self.location, self.roi_data["include"] or [], self.roi_data["exclude"])
+        self.roi_draw_mode = None
+        self.roi_draft = []
+        self.exclude_btn.config(text="Vẽ vùng loại trừ")
+        self._redraw_roi()
+        self._update_roi_status()
+
+    def _clear_roi_include(self):
+        self.roi_data["include"] = None
+        if self.roi_draw_mode == "include":
+            self.roi_draw_mode = None
+            self.roi_draft = []
+        self.roi_btn.config(text="Vẽ ROI")
+        save_roi(self.location, [], self.roi_data["exclude"])
+        self._redraw_roi()
+        self._update_roi_status()
+
+    def _clear_roi_exclude(self):
+        self.roi_data["exclude"] = []
+        if self.roi_draw_mode == "exclude":
+            self.roi_draw_mode = None
+            self.roi_draft = []
+        self.exclude_btn.config(text="Vẽ vùng loại trừ")
+        save_roi(self.location, self.roi_data["include"] or [], [])
+        self._redraw_roi()
+        self._update_roi_status()
+
+    def _update_roi_status(self):
+        if self.roi_draw_mode == "include":
+            text = f"Đang vẽ ROI ({len(self.roi_draft)} điểm) — click thêm điểm, chuột phải xoá điểm cuối"
+        elif self.roi_draw_mode == "exclude":
+            text = (
+                f"Đang vẽ vùng loại trừ ({len(self.roi_draft)} điểm) — click thêm điểm, "
+                f"chuột phải xoá điểm cuối"
+            )
+        else:
+            include = self.roi_data.get("include")
+            n_exclude = len(self.roi_data.get("exclude") or [])
+            roi_text = f"đã vẽ ({len(include)} điểm)" if include else "chưa vẽ (dùng cả ảnh)"
+            text = f"ROI: {roi_text} · Vùng loại trừ: {n_exclude} vùng"
+        self.roi_status_var.set(text)
+
+        can_finish_include = self.roi_draw_mode == "include" and len(self.roi_draft) >= MIN_ROI_POINTS
+        self.roi_finish_btn.state(["!disabled"] if can_finish_include else ["disabled"])
+        self.roi_clear_btn.state(["!disabled"] if self.roi_data.get("include") else ["disabled"])
+
+        can_finish_exclude = self.roi_draw_mode == "exclude" and len(self.roi_draft) >= MIN_ROI_POINTS
+        self.exclude_finish_btn.state(["!disabled"] if can_finish_exclude else ["disabled"])
+        self.exclude_clear_btn.state(["!disabled"] if self.roi_data.get("exclude") else ["disabled"])
+
+    def _draw_polygon(self, points, color, closed):
+        if not points:
+            return
+        sx, sy = self.scale
+        disp = [(x * sx, y * sy) for x, y in points]
+        for (x1, y1), (x2, y2) in zip(disp, disp[1:]):
+            self.canvas.create_line(x1, y1, x2, y2, fill=color, width=2, tags="roi")
+        if closed and len(disp) >= 2:
+            x1, y1 = disp[-1]
+            x2, y2 = disp[0]
+            self.canvas.create_line(x1, y1, x2, y2, fill=color, width=2, tags="roi")
+        r = 3
+        for x, y in disp:
+            self.canvas.create_oval(x - r, y - r, x + r, y + r, fill=color, outline=color, tags="roi")
+
+    def _redraw_roi(self):
+        self.canvas.delete("roi")
+        for poly in self.roi_data.get("exclude") or []:
+            self._draw_polygon(poly, ROI_EXCLUDE_COLOR, closed=True)
+        if self.roi_data.get("include"):
+            self._draw_polygon(self.roi_data["include"], ROI_COLOR, closed=True)
+
+        if self.roi_draw_mode == "include":
+            self._draw_polygon(self.roi_draft, ROI_DRAFT_COLOR, closed=False)
+        elif self.roi_draw_mode == "exclude":
+            self._draw_polygon(self.roi_draft, ROI_EXCLUDE_DRAFT_COLOR, closed=False)
+
     def _refresh_box_tree(self):
         self.box_tree.delete(*self.box_tree.get_children())
         name = self.frames[self.index].name
@@ -321,6 +477,12 @@ class ImageBrowser(tk.Tk):
         self.save_msg_var.set(f"Đã lưu {n_rows} dòng nhãn xe vào {shown_path}")
 
     def _on_canvas_press(self, event):
+        if self.roi_draw_mode:
+            sx, sy = self.scale
+            self.roi_draft.append((round(event.x / sx), round(event.y / sy)))
+            self._redraw_roi()
+            self._update_roi_status()
+            return
         if self._is_labeled(self.index):
             return
         self._draw_start = (event.x, event.y)
@@ -329,12 +491,16 @@ class ImageBrowser(tk.Tk):
         )
 
     def _on_canvas_drag(self, event):
+        if self.roi_draw_mode:
+            return
         if self._draft_rect_id is None:
             return
         x0, y0 = self._draw_start
         self.canvas.coords(self._draft_rect_id, x0, y0, event.x, event.y)
 
     def _on_canvas_release(self, event):
+        if self.roi_draw_mode:
+            return
         if self._draft_rect_id is None:
             return
         self.canvas.delete(self._draft_rect_id)
@@ -354,6 +520,12 @@ class ImageBrowser(tk.Tk):
         self._refresh_status_ui()
 
     def _on_canvas_right_click(self, event):
+        if self.roi_draw_mode:
+            if self.roi_draft:
+                self.roi_draft.pop()
+                self._redraw_roi()
+                self._update_roi_status()
+            return
         if self._is_labeled(self.index):
             return
         name = self.frames[self.index].name
@@ -395,6 +567,8 @@ class ImageBrowser(tk.Tk):
         self.canvas.delete("all")
         self.canvas.create_image(0, 0, anchor=tk.NW, image=self.tk_image)
         self._redraw_boxes()
+        self._redraw_roi()
+        self._update_roi_status()
 
         self.caption_var.set(f"[{idx + 1}/{len(self.frames)}] {path.name}")
         self.back_btn.state(["disabled"] if idx == 0 else ["!disabled"])

@@ -17,6 +17,7 @@ from src.config import (
     label_status_path,
 )
 from src.geometry import iou
+from src.roi import box_in_roi, load_roi
 
 def load_labeled_boxes(location: str) -> pd.DataFrame:
     """Đọc data/vehicle_boxes/<location>.csv, chỉ giữ box của các frame đã Xác nhận
@@ -57,9 +58,11 @@ def _crop_resize(gray: np.ndarray, box: tuple) -> np.ndarray:
     return cv2.resize(patch, PATCH_SIZE, interpolation=cv2.INTER_AREA)
 
 
-def _sample_negative_boxes(pos_boxes: list, img_w: int, img_h: int, n_needed: int, rng) -> list:
+def _sample_negative_boxes(pos_boxes: list, img_w: int, img_h: int, n_needed: int, rng, roi=None) -> list:
     """Sinh tối đa n_needed box nền ngẫu nhiên trong 1 frame, không chồng lấn nhiều
-    (IoU <= NEG_MAX_IOU) với bất kỳ box xe nào của frame đó."""
+    (IoU <= NEG_MAX_IOU) với bất kỳ box xe nào của frame đó. Nếu location đã vẽ ROI
+    (xem src/roi.py), chỉ sinh box nền có tâm nằm trong ROI — tránh học nhầm nền là
+    vỉa hè/biển hiệu/nhà cửa ngoài khu vực cần nhận diện."""
     negatives = []
     if not pos_boxes or n_needed <= 0:
         return negatives
@@ -78,6 +81,8 @@ def _sample_negative_boxes(pos_boxes: list, img_w: int, img_h: int, n_needed: in
         x = int(rng.integers(0, img_w - w))
         y = int(rng.integers(0, img_h - h))
         candidate = (x, y, w, h)
+        if not box_in_roi(candidate, roi):
+            continue
         if all(iou(candidate, pb) <= NEG_MAX_IOU for pb in pos_boxes):
             negatives.append(candidate)
     return negatives
@@ -92,6 +97,8 @@ def build_dataset(location: str):
     nhãn 0=nền/1=xe, meta là list[(frame, box, label)] để truy vết từng patch."""
     df = load_labeled_boxes(location)
     rng = np.random.default_rng(RANDOM_STATE)
+    roi = load_roi(location)
+    n_out_of_roi = 0
 
     features, labels, meta = [], [], []
     for frame_name, group in df.groupby("frame"):
@@ -100,15 +107,23 @@ def build_dataset(location: str):
         pos_boxes = list(group[["x", "y", "w", "h"]].itertuples(index=False, name=None))
 
         for box in pos_boxes:
+            if not box_in_roi(box, roi):
+                n_out_of_roi += 1
             features.append(compute_hog(_crop_resize(gray, box)))
             labels.append(1)
             meta.append((frame_name, box, 1))
 
         n_neg = max(1, round(len(pos_boxes) * NEG_PER_POS))
-        for box in _sample_negative_boxes(pos_boxes, img_w, img_h, n_neg, rng):
+        for box in _sample_negative_boxes(pos_boxes, img_w, img_h, n_neg, rng, roi):
             features.append(compute_hog(_crop_resize(gray, box)))
             labels.append(0)
             meta.append((frame_name, box, 0))
+
+    if n_out_of_roi:
+        print(
+            f"[cảnh báo] {n_out_of_roi} box xe đã gán nhãn có tâm nằm NGOÀI vùng ROI "
+            f"của '{location}' — kiểm tra lại nhãn hoặc vùng ROI đã vẽ."
+        )
 
     return np.stack(features), np.array(labels), meta
 

@@ -1,0 +1,65 @@
+"""Dọn dẹp output do detect.py sinh ra cho 1 location (ảnh box xe, mask mật độ,
+ảnh gộp box+mật độ, bảng tổng hợp, log) — dùng khi muốn chạy test lại với bộ
+ảnh test_images/<location>/ mới mà không phải tự vào từng thư mục outputs/ xoá tay.
+
+Chạy:
+    python clean_outputs.py --location DiaChi1
+"""
+
+import argparse
+import shutil
+
+from src.config import (
+    DETECT_OUTPUT_DIR,
+    density_mask_output_dir,
+    detect_density_output_dir,
+    detect_output_dir,
+    log_path,
+)
+
+
+class DetectOutputCleaner:
+    """Xoá các thư mục/file output mà detect.py sinh ra cho 1 location."""
+
+    def __init__(self, location: str):
+        self.location = location
+
+    def _targets(self) -> dict:
+        return {
+            "ảnh box xe": detect_output_dir(self.location),
+            "mask mật độ": density_mask_output_dir(self.location),
+            "ảnh box xe + mật độ": detect_density_output_dir(self.location),
+            "bảng tổng hợp": DETECT_OUTPUT_DIR / f"{self.location}_summary.csv",
+            "log": log_path("detect", self.location),
+        }
+
+    def clean(self) -> list[str]:
+        """Xoá các mục còn tồn tại, trả về danh sách mô tả những gì đã xoá."""
+        removed = []
+        for label, path in self._targets().items():
+            if path.is_dir():
+                shutil.rmtree(path)
+                removed.append(f"{label}: {path}")
+            elif path.is_file():
+                path.unlink()
+                removed.append(f"{label}: {path}")
+        return removed
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Xoá output cũ của detect.py cho 1 location.")
+    parser.add_argument("--location", default="DiaChi1")
+    args = parser.parse_args()
+
+    removed = DetectOutputCleaner(args.location).clean()
+    if not removed:
+        print(f"Không có output nào để xoá cho location '{args.location}'.")
+        return
+
+    print(f"Đã xoá {len(removed)} mục:")
+    for item in removed:
+        print(f"  - {item}")
+
+
+if __name__ == "__main__":
+    main()

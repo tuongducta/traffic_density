@@ -1,0 +1,18 @@
+{
+  "accuracy": 0.8,
+  "precision_macro": 0.8333333333333334,
+  "recall_macro": 0.8888888888888888,
+  "f1_macro": 0.8222222222222223,
+  "n_train": 21,
+  "n_test": 5,
+  "class_counts": {
+    "Bình thường": 13,
+    "Đông xe": 7,
+    "Kẹt xe": 6
+  },
+  "pca_n_components": 21,
+  "best_params": {
+    "C": 10,
+    "gamma": 0.001
+  }
+}

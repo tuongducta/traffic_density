@@ -1,0 +1,115 @@
+[23/08/2026 15:44:45][detect][INFO]: [1/15] frame_20260801_031601_132.jpg: 8 xe, mật độ: Bình thường
+[23/08/2026 15:44:46][detect][INFO]: [2/15] frame_20260801_031916_162.jpg: 11 xe, mật độ: Bình thường
+[23/08/2026 15:44:48][detect][INFO]: [3/15] frame_20260801_055556_004.jpg: 25 xe, mật độ: Đông xe
+[23/08/2026 15:44:49][detect][INFO]: [4/15] frame_20260801_065728_350.jpg: 17 xe, mật độ: Bình thường
+[23/08/2026 15:44:51][detect][INFO]: [5/15] frame_20260801_074245_769.jpg: 30 xe, mật độ: Bình thường
+[23/08/2026 15:44:52][detect][INFO]: [6/15] frame_20260801_081344_795.jpg: 23 xe, mật độ: Bình thường
+[23/08/2026 15:44:54][detect][INFO]: [7/15] frame_20260801_081554_804.jpg: 23 xe, mật độ: Đông xe
+[23/08/2026 15:44:55][detect][INFO]: [8/15] frame_20260801_082001_865.jpg: 20 xe, mật độ: Đông xe
+[23/08/2026 15:44:57][detect][INFO]: [9/15] frame_20260801_082224_844.jpg: 22 xe, mật độ: Bình thường
+[23/08/2026 15:44:58][detect][INFO]: [10/15] frame_20260801_083117_935.jpg: 28 xe, mật độ: Bình thường
+[23/08/2026 15:45:00][detect][INFO]: [11/15] frame_20260801_083839_922.jpg: 36 xe, mật độ: Bình thường
+[23/08/2026 15:45:01][detect][INFO]: [12/15] frame_20260801_084614_965.jpg: 24 xe, mật độ: Đông xe
+[23/08/2026 15:45:03][detect][INFO]: [13/15] frame_20260801_113848_111.jpg: 22 xe, mật độ: Bình thường
+[23/08/2026 15:45:04][detect][INFO]: [14/15] frame_20260801_192323_595.jpg: 10 xe, mật độ: Bình thường
+[23/08/2026 15:45:06][detect][INFO]: [15/15] frame_20260801_193544_394.jpg: 10 xe, mật độ: Bình thường
+[23/08/2026 15:45:06][detect][INFO]: Đã lưu ảnh minh hoạ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1
+[23/08/2026 15:45:06][detect][INFO]: Đã lưu ảnh mask mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/density_masks/DiaChi1
+[23/08/2026 15:45:06][detect][INFO]: Đã lưu ảnh box xe + nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_density/DiaChi1
+[23/08/2026 15:45:06][detect][INFO]: Đã lưu bảng tổng hợp: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1_summary.csv
+[23/08/2026 15:55:12][detect][WARNING]: Chưa vẽ ROI cho 'DiaChi1' — quét toàn bộ khung hình, dễ nhiễu bởi vùng không liên quan. Vẽ ROI trong image_browser.py để giới hạn vùng quét.
+[23/08/2026 15:55:13][detect][INFO]: [1/15] frame_20260801_031601_132.jpg: 8 xe, mật độ: Bình thường
+[23/08/2026 15:55:15][detect][INFO]: [2/15] frame_20260801_031916_162.jpg: 11 xe, mật độ: Bình thường
+[23/08/2026 15:55:16][detect][INFO]: [3/15] frame_20260801_055556_004.jpg: 25 xe, mật độ: Đông xe
+[23/08/2026 15:55:17][detect][INFO]: [4/15] frame_20260801_065728_350.jpg: 17 xe, mật độ: Bình thường
+[23/08/2026 15:55:19][detect][INFO]: [5/15] frame_20260801_074245_769.jpg: 30 xe, mật độ: Bình thường
+[23/08/2026 15:55:20][detect][INFO]: [6/15] frame_20260801_081344_795.jpg: 23 xe, mật độ: Bình thường
+[23/08/2026 15:55:22][detect][INFO]: [7/15] frame_20260801_081554_804.jpg: 23 xe, mật độ: Đông xe
+[23/08/2026 15:55:23][detect][INFO]: [8/15] frame_20260801_082001_865.jpg: 20 xe, mật độ: Đông xe
+[23/08/2026 15:55:24][detect][INFO]: [9/15] frame_20260801_082224_844.jpg: 22 xe, mật độ: Bình thường
+[23/08/2026 15:55:26][detect][INFO]: [10/15] frame_20260801_083117_935.jpg: 28 xe, mật độ: Bình thường
+[23/08/2026 15:55:27][detect][INFO]: [11/15] frame_20260801_083839_922.jpg: 36 xe, mật độ: Bình thường
+[23/08/2026 15:55:29][detect][INFO]: [12/15] frame_20260801_084614_965.jpg: 24 xe, mật độ: Đông xe
+[23/08/2026 15:55:30][detect][INFO]: [13/15] frame_20260801_113848_111.jpg: 22 xe, mật độ: Bình thường
+[23/08/2026 15:55:32][detect][INFO]: [14/15] frame_20260801_192323_595.jpg: 10 xe, mật độ: Bình thường
+[23/08/2026 15:55:33][detect][INFO]: [15/15] frame_20260801_193544_394.jpg: 10 xe, mật độ: Bình thường
+[23/08/2026 15:55:33][detect][INFO]: Đã lưu ảnh minh hoạ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1
+[23/08/2026 15:55:33][detect][INFO]: Đã lưu ảnh mask mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/density_masks/DiaChi1
+[23/08/2026 15:55:33][detect][INFO]: Đã lưu ảnh box xe + nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_density/DiaChi1
+[23/08/2026 15:55:33][detect][INFO]: Đã lưu bảng tổng hợp: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1_summary.csv
+[23/08/2026 16:01:53][detect][INFO]: [1/15] frame_20260801_031601_132.jpg: 6 xe, mật độ: Bình thường
+[23/08/2026 16:01:54][detect][INFO]: [2/15] frame_20260801_031916_162.jpg: 20 xe, mật độ: Bình thường
+[23/08/2026 16:01:54][detect][INFO]: [3/15] frame_20260801_055556_004.jpg: 30 xe, mật độ: Đông xe
+[23/08/2026 16:01:55][detect][INFO]: [4/15] frame_20260801_065728_350.jpg: 6 xe, mật độ: Bình thường
+[23/08/2026 16:01:55][detect][INFO]: [5/15] frame_20260801_074245_769.jpg: 31 xe, mật độ: Đông xe
+[23/08/2026 16:01:56][detect][INFO]: [6/15] frame_20260801_081344_795.jpg: 24 xe, mật độ: Đông xe
+[23/08/2026 16:01:56][detect][INFO]: [7/15] frame_20260801_081554_804.jpg: 25 xe, mật độ: Đông xe
+[23/08/2026 16:01:57][detect][INFO]: [8/15] frame_20260801_082001_865.jpg: 31 xe, mật độ: Đông xe
+[23/08/2026 16:01:57][detect][INFO]: [9/15] frame_20260801_082224_844.jpg: 16 xe, mật độ: Bình thường
+[23/08/2026 16:01:58][detect][INFO]: [10/15] frame_20260801_083117_935.jpg: 21 xe, mật độ: Đông xe
+[23/08/2026 16:01:58][detect][INFO]: [11/15] frame_20260801_083839_922.jpg: 37 xe, mật độ: Kẹt xe
+[23/08/2026 16:01:59][detect][INFO]: [12/15] frame_20260801_084614_965.jpg: 21 xe, mật độ: Đông xe
+[23/08/2026 16:01:59][detect][INFO]: [13/15] frame_20260801_113848_111.jpg: 19 xe, mật độ: Đông xe
+[23/08/2026 16:02:00][detect][INFO]: [14/15] frame_20260801_192323_595.jpg: 15 xe, mật độ: Bình thường
+[23/08/2026 16:02:00][detect][INFO]: [15/15] frame_20260801_193544_394.jpg: 17 xe, mật độ: Bình thường
+[23/08/2026 16:02:00][detect][INFO]: Đã lưu ảnh minh hoạ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1
+[23/08/2026 16:02:00][detect][INFO]: Đã lưu ảnh mask mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/density_masks/DiaChi1
+[23/08/2026 16:02:00][detect][INFO]: Đã lưu ảnh box xe + nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_density/DiaChi1
+[23/08/2026 16:02:00][detect][INFO]: Đã lưu bảng tổng hợp: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1_summary.csv
+[23/08/2026 16:09:09][detect][INFO]: [1/15] frame_20260801_031601_132.jpg: 25 xe, mật độ: Bình thường
+[23/08/2026 16:09:11][detect][INFO]: [2/15] frame_20260801_031916_162.jpg: 34 xe, mật độ: Kẹt xe
+[23/08/2026 16:09:12][detect][INFO]: [3/15] frame_20260801_055556_004.jpg: 83 xe, mật độ: Đông xe
+[23/08/2026 16:09:13][detect][INFO]: [4/15] frame_20260801_065728_350.jpg: 38 xe, mật độ: Đông xe
+[23/08/2026 16:09:15][detect][INFO]: [5/15] frame_20260801_074245_769.jpg: 101 xe, mật độ: Đông xe
+[23/08/2026 16:09:16][detect][INFO]: [6/15] frame_20260801_081344_795.jpg: 56 xe, mật độ: Đông xe
+[23/08/2026 16:09:17][detect][INFO]: [7/15] frame_20260801_081554_804.jpg: 37 xe, mật độ: Đông xe
+[23/08/2026 16:09:18][detect][INFO]: [8/15] frame_20260801_082001_865.jpg: 48 xe, mật độ: Đông xe
+[23/08/2026 16:09:20][detect][INFO]: [9/15] frame_20260801_082224_844.jpg: 68 xe, mật độ: Đông xe
+[23/08/2026 16:09:21][detect][INFO]: [10/15] frame_20260801_083117_935.jpg: 59 xe, mật độ: Đông xe
+[23/08/2026 16:09:22][detect][INFO]: [11/15] frame_20260801_083839_922.jpg: 94 xe, mật độ: Đông xe
+[23/08/2026 16:09:24][detect][INFO]: [12/15] frame_20260801_084614_965.jpg: 66 xe, mật độ: Đông xe
+[23/08/2026 16:09:25][detect][INFO]: [13/15] frame_20260801_113848_111.jpg: 34 xe, mật độ: Đông xe
+[23/08/2026 16:09:26][detect][INFO]: [14/15] frame_20260801_192323_595.jpg: 58 xe, mật độ: Đông xe
+[23/08/2026 16:09:27][detect][INFO]: [15/15] frame_20260801_193544_394.jpg: 63 xe, mật độ: Đông xe
+[23/08/2026 16:09:27][detect][INFO]: Đã lưu ảnh minh hoạ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1
+[23/08/2026 16:09:27][detect][INFO]: Đã lưu ảnh mask mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/density_masks/DiaChi1
+[23/08/2026 16:09:27][detect][INFO]: Đã lưu ảnh box xe + nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_density/DiaChi1
+[23/08/2026 16:09:27][detect][INFO]: Đã lưu bảng tổng hợp: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1_summary.csv
+[23/08/2026 16:24:05][detect][INFO]: [1/15] frame_20260801_031601_132.jpg: 25 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1582
+[23/08/2026 16:24:07][detect][INFO]: [2/15] frame_20260801_031916_162.jpg: 34 xe, mật độ: Kẹt xe, chỉ số mật độ (occupancy): 0.4848
+[23/08/2026 16:24:08][detect][INFO]: [3/15] frame_20260801_055556_004.jpg: 83 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.6509
+[23/08/2026 16:24:09][detect][INFO]: [4/15] frame_20260801_065728_350.jpg: 38 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.2438
+[23/08/2026 16:24:10][detect][INFO]: [5/15] frame_20260801_074245_769.jpg: 101 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.6331
+[23/08/2026 16:24:11][detect][INFO]: [6/15] frame_20260801_081344_795.jpg: 56 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3499
+[23/08/2026 16:24:13][detect][INFO]: [7/15] frame_20260801_081554_804.jpg: 37 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4212
+[23/08/2026 16:24:14][detect][INFO]: [8/15] frame_20260801_082001_865.jpg: 48 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4573
+[23/08/2026 16:24:15][detect][INFO]: [9/15] frame_20260801_082224_844.jpg: 68 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4982
+[23/08/2026 16:24:16][detect][INFO]: [10/15] frame_20260801_083117_935.jpg: 59 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3735
+[23/08/2026 16:24:18][detect][INFO]: [11/15] frame_20260801_083839_922.jpg: 94 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.5738
+[23/08/2026 16:24:19][detect][INFO]: [12/15] frame_20260801_084614_965.jpg: 66 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4475
+[23/08/2026 16:24:20][detect][INFO]: [13/15] frame_20260801_113848_111.jpg: 34 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.2991
+[23/08/2026 16:24:21][detect][INFO]: [14/15] frame_20260801_192323_595.jpg: 58 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3743
+[23/08/2026 16:24:23][detect][INFO]: [15/15] frame_20260801_193544_394.jpg: 63 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.5118
+[23/08/2026 16:24:23][detect][INFO]: Đã lưu ảnh minh hoạ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1
+[23/08/2026 16:24:23][detect][INFO]: Đã lưu ảnh mask mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/density_masks/DiaChi1
+[23/08/2026 16:24:23][detect][INFO]: Đã lưu ảnh box xe + nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_density/DiaChi1
+[23/08/2026 16:24:23][detect][INFO]: Đã lưu bảng tổng hợp: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1_summary.csv
+[23/08/2026 16:29:51][detect][INFO]: [1/15] frame_20260801_031601_132.jpg: 24 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1564
+[23/08/2026 16:29:52][detect][INFO]: [2/15] frame_20260801_031916_162.jpg: 33 xe, mật độ: Kẹt xe, chỉ số mật độ (occupancy): 0.4980
+[23/08/2026 16:29:53][detect][INFO]: [3/15] frame_20260801_055556_004.jpg: 79 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.6527
+[23/08/2026 16:29:54][detect][INFO]: [4/15] frame_20260801_065728_350.jpg: 36 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.2389
+[23/08/2026 16:29:55][detect][INFO]: [5/15] frame_20260801_074245_769.jpg: 99 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.6459
+[23/08/2026 16:29:56][detect][INFO]: [6/15] frame_20260801_081344_795.jpg: 54 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3598
+[23/08/2026 16:29:57][detect][INFO]: [7/15] frame_20260801_081554_804.jpg: 36 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4375
+[23/08/2026 16:29:59][detect][INFO]: [8/15] frame_20260801_082001_865.jpg: 47 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4747
+[23/08/2026 16:30:00][detect][INFO]: [9/15] frame_20260801_082224_844.jpg: 66 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.5087
+[23/08/2026 16:30:01][detect][INFO]: [10/15] frame_20260801_083117_935.jpg: 58 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3878
+[23/08/2026 16:30:02][detect][INFO]: [11/15] frame_20260801_083839_922.jpg: 92 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.5870
+[23/08/2026 16:30:03][detect][INFO]: [12/15] frame_20260801_084614_965.jpg: 66 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4663
+[23/08/2026 16:30:04][detect][INFO]: [13/15] frame_20260801_113848_111.jpg: 32 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3058
+[23/08/2026 16:30:06][detect][INFO]: [14/15] frame_20260801_192323_595.jpg: 58 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3923
+[23/08/2026 16:30:07][detect][INFO]: [15/15] frame_20260801_193544_394.jpg: 61 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.5169
+[23/08/2026 16:30:07][detect][INFO]: Đã lưu ảnh minh hoạ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1
+[23/08/2026 16:30:07][detect][INFO]: Đã lưu ảnh mask mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/density_masks/DiaChi1
+[23/08/2026 16:30:07][detect][INFO]: Đã lưu ảnh box xe + nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_density/DiaChi1
+[23/08/2026 16:30:07][detect][INFO]: Đã lưu bảng tổng hợp: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/outputs/detect_test/DiaChi1_summary.csv

@@ -10,3 +10,15 @@ def iou(a: tuple, b: tuple) -> float:
         return 0.0
     union = aw * ah + bw * bh - inter
     return inter / union if union > 0 else 0.0
+
+
+def non_max_suppression(candidates: list[tuple], iou_threshold: float) -> list[tuple]:
+    """candidates: list of (box, score) với box=(x,y,w,h). Trả list đã lọc, sắp theo score giảm dần."""
+    if not candidates:
+        return []
+    ordered = sorted(candidates, key=lambda c: c[1], reverse=True)
+    kept = []
+    for box, score in ordered:
+        if all(iou(box, kb) <= iou_threshold for kb, _ in kept):
+            kept.append((box, score))
+    return kept

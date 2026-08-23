@@ -1,0 +1,261 @@
+"""[Stage 4] Quét sliding-window trên cả khung hình bằng model đã train
+(HOG -> StandardScaler -> PCA -> SVM), dùng để TEST model trên ảnh chưa từng
+dùng để train (vd test_images/DiaChi1/, gồm các frame chưa Xác nhận nhãn).
+
+Mỗi frame test cũng được vẽ thành mask nhị phân (nền đen, box xe phát hiện được
+tô trắng) và phân loại mật độ (nếu đã có model từ `src.train_density`) — xem
+[Stage 5] trong src/density_features.py. Lưu 3 loại ảnh output:
+- outputs/detect_test/<location>/       ảnh gốc + box xe + số xe phát hiện
+- outputs/density_masks/<location>/     mask đen/trắng + nhãn mật độ
+- outputs/detect_density/<location>/    ảnh gốc + box xe + nhãn mật độ (gộp)
+
+Chạy:
+    python -m src.detect --location DiaChi1
+"""
+
+import argparse
+import csv
+import logging
+
+import cv2
+import joblib
+import numpy as np
+from skimage.feature import hog
+
+from src.config import (
+    DETECT_OUTPUT_DIR,
+    HOG_PARAMS,
+    NMS_IOU_THRESHOLD,
+    PATCH_SIZE,
+    SVM_SCORE_THRESHOLD,
+    WINDOW_SIZES,
+    WINDOW_STRIDE_RATIO,
+    density_mask_output_dir,
+    density_model_path,
+    detect_density_output_dir,
+    detect_output_dir,
+    log_path,
+    model_path,
+    test_images_dir,
+)
+from src.density_features import build_occupancy_mask, classify_mask, occupancy_ratio
+from src.geometry import non_max_suppression
+from src.roi import box_in_roi, has_roi, load_roi
+
+BOX_COLOR = (0, 0, 255)
+ROI_COLOR = (0, 200, 0)  # xanh lá — viền vùng ROI (include)
+ROI_EXCLUDE_COLOR = (0, 140, 255)  # cam — viền vùng loại trừ (vạch kẻ đường, mũi tên...)
+LABEL_TEXT_COLOR = (255, 0, 0)  # xanh dương (BGR)
+LABEL_BG_COLOR = (255, 255, 255)  # nền trắng
+LABEL_FONT = cv2.FONT_HERSHEY_SIMPLEX
+LABEL_FONT_SCALE = 0.5
+LABEL_THICKNESS = 1
+LABEL_MARGIN = 5
+NO_DENSITY_MODEL_LABEL = "chưa có model mật độ"
+
+logger = logging.getLogger("detect")
+
+
+def setup_logger(location: str) -> logging.Logger:
+    """Ghi log ra file .txt (outputs/logs/detect_<location>.log.txt) + console."""
+    path = log_path("detect", location)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    formatter = logging.Formatter(
+        fmt="[%(asctime)s][%(name)s][%(levelname)s]: %(message)s",
+        datefmt="%d/%m/%Y %H:%M:%S",
+    )
+
+    logger.setLevel(logging.INFO)
+    logger.handlers.clear()  # tránh nhân đôi handler nếu run() được gọi nhiều lần trong 1 process
+
+    file_handler = logging.FileHandler(path, encoding="utf-8")
+    file_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)
+
+    console_handler = logging.StreamHandler()
+    console_handler.setFormatter(formatter)
+    logger.addHandler(console_handler)
+
+    return logger
+
+
+def load_bundle(location: str) -> dict:
+    path = model_path(location)
+    if not path.exists():
+        raise FileNotFoundError(f"Chưa có model {path}. Chạy `python -m src.train_svm --location {location}` trước.")
+    return joblib.load(path)
+
+
+def load_density_bundle(location: str) -> dict | None:
+    """Trả None nếu chưa train model mật độ (`python -m src.train_density`) — vẫn vẽ
+    được mask, chỉ là không phân loại được."""
+    path = density_model_path(location)
+    return joblib.load(path) if path.exists() else None
+
+
+def _sliding_windows(img_w: int, img_h: int, roi=None):
+    """roi: {"include": [...], "exclude": [[...], ...]} (xem src/roi.py). Nếu có, chỉ
+    sinh cửa sổ có tâm nằm trong vùng include và KHÔNG nằm trong vùng loại trừ nào —
+    tránh quét/nhận nhầm vùng ngoài khu vực cần nhận diện (vỉa hè, biển hiệu, nhà cửa)
+    lẫn vạch kẻ đường/mũi tên sơn trên mặt đường."""
+    for ww, wh in WINDOW_SIZES:
+        if ww >= img_w or wh >= img_h:
+            continue
+        stride = max(8, int(ww * WINDOW_STRIDE_RATIO))
+        for y in range(0, img_h - wh, stride):
+            for x in range(0, img_w - ww, stride):
+                if box_in_roi((x, y, ww, wh), roi):
+                    yield x, y, ww, wh
+
+
+def detect_image(image_path: str, bundle: dict, roi=None) -> list[tuple[tuple, float]]:
+    """Trả list [(box, score), ...] sau NMS — box=(x,y,w,h) trên ảnh gốc."""
+    img = cv2.imread(image_path)
+    if img is None:
+        raise FileNotFoundError(f"Không đọc được ảnh: {image_path}")
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    img_h, img_w = gray.shape
+
+    boxes = list(_sliding_windows(img_w, img_h, roi))
+    if not boxes:
+        return []
+
+    feats = []
+    for x, y, w, h in boxes:
+        patch = gray[y:y + h, x:x + w]
+        patch = cv2.resize(patch, PATCH_SIZE, interpolation=cv2.INTER_AREA)
+        feats.append(hog(patch, feature_vector=True, **HOG_PARAMS))
+
+    X = np.stack(feats)
+    X_pca = bundle["pca"].transform(bundle["scaler"].transform(X))
+    scores = bundle["svm"].decision_function(X_pca)
+
+    candidates = [
+        (box, float(score))
+        for box, score in zip(boxes, scores)
+        if score > SVM_SCORE_THRESHOLD
+    ]
+    return non_max_suppression(candidates, NMS_IOU_THRESHOLD)
+
+
+def _draw_boxes(img, detections: list[tuple[tuple, float]], roi=None):
+    out = img.copy()
+    roi = roi or {}
+    if roi.get("include"):
+        cv2.polylines(out, [np.array(roi["include"], dtype=np.int32)], True, ROI_COLOR, 2)
+    for poly in roi.get("exclude") or []:
+        cv2.polylines(out, [np.array(poly, dtype=np.int32)], True, ROI_EXCLUDE_COLOR, 2)
+    for (x, y, w, h), score in detections:
+        cv2.rectangle(out, (x, y), (x + w, y + h), BOX_COLOR, 1)
+    return out
+
+
+def _draw_label_lines(img, lines: list[str]):
+    """Vẽ từng dòng chữ (nền trắng, chữ xanh dương) neo góc trên PHẢI ảnh, tránh đè
+    lên timestamp gốc của camera (thường nằm góc trên trái)."""
+    img_h, img_w = img.shape[:2]
+    y = LABEL_MARGIN
+    for text in lines:
+        (tw, th), baseline = cv2.getTextSize(text, LABEL_FONT, LABEL_FONT_SCALE, LABEL_THICKNESS)
+        x = img_w - LABEL_MARGIN - tw
+        cv2.rectangle(img, (x - 2, y), (x + tw + 2, y + th + baseline + 2), LABEL_BG_COLOR, -1)
+        cv2.putText(img, text, (x, y + th), LABEL_FONT, LABEL_FONT_SCALE, LABEL_TEXT_COLOR, LABEL_THICKNESS, cv2.LINE_AA)
+        y += th + baseline + 2 + 4
+    return img
+
+
+def draw_detections(img, detections: list[tuple[tuple, float]], roi=None):
+    out = _draw_boxes(img, detections, roi)
+    return _draw_label_lines(out, [f"xe phat hien: {len(detections)}"])
+
+
+def draw_detections_with_density(img, detections: list[tuple[tuple, float]], density_label: str, roi=None):
+    """Giống draw_detections nhưng thêm dòng chữ mật độ — ảnh gốc + box xe + nhãn
+    mật độ trên cùng 1 ảnh (khác với draw_density_mask vẽ trên mask đen/trắng)."""
+    out = _draw_boxes(img, detections, roi)
+    return _draw_label_lines(out, [f"xe phat hien: {len(detections)}", f"mat do: {density_label}"])
+
+
+def draw_density_mask(mask: np.ndarray, density_label: str):
+    out = cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)
+    return _draw_label_lines(out, [density_label])
+
+
+def run(location: str):
+    setup_logger(location)
+
+    bundle = load_bundle(location)
+    density_bundle = load_density_bundle(location)
+    if density_bundle is None:
+        logger.warning(
+            "Chưa có model mật độ — chỉ vẽ mask, không phân loại. "
+            "Chạy `python -m src.train_density --location %s` để có phân loại.", location,
+        )
+
+    roi = load_roi(location)
+    if not has_roi(roi):
+        logger.warning(
+            "Chưa vẽ ROI cho '%s' — quét toàn bộ khung hình, dễ nhiễu bởi vùng "
+            "không liên quan. Vẽ ROI trong image_browser.py để giới hạn vùng quét.",
+            location,
+        )
+
+    test_dir = test_images_dir(location)
+    frames = sorted(test_dir.glob("*.jpg"))
+    if not frames:
+        raise FileNotFoundError(f"Không có ảnh .jpg trong {test_dir}")
+
+    out_dir = detect_output_dir(location)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    mask_dir = density_mask_output_dir(location)
+    mask_dir.mkdir(parents=True, exist_ok=True)
+    density_photo_dir = detect_density_output_dir(location)
+    density_photo_dir.mkdir(parents=True, exist_ok=True)
+
+    summary_path = DETECT_OUTPUT_DIR / f"{location}_summary.csv"
+    with open(summary_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["frame", "n_detected", "density_label", "occupancy_ratio"])
+
+        for i, frame_path in enumerate(frames):
+            img = cv2.imread(str(frame_path))
+            detections = detect_image(str(frame_path), bundle, roi)
+            annotated = draw_detections(img, detections, roi)
+            cv2.imwrite(str(out_dir / frame_path.name), annotated)
+
+            mask = build_occupancy_mask(img.shape[:2], [box for box, _ in detections])
+            ratio = occupancy_ratio(mask, roi)
+            if density_bundle is not None:
+                _, density_label = classify_mask(mask, density_bundle, roi)
+            else:
+                density_label = NO_DENSITY_MODEL_LABEL
+            # PNG (không mất dữ liệu) để mask giữ đúng 2 màu đen/trắng, JPEG sẽ làm
+            # nhoè viền do nén có mất mát.
+            cv2.imwrite(str(mask_dir / f"{frame_path.stem}.png"), draw_density_mask(mask, density_label))
+            cv2.imwrite(
+                str(density_photo_dir / frame_path.name),
+                draw_detections_with_density(img, detections, density_label, roi),
+            )
+
+            writer.writerow([frame_path.name, len(detections), density_label, f"{ratio:.4f}"])
+            logger.info(
+                "[%d/%d] %s: %d xe, mật độ: %s, chỉ số mật độ (occupancy): %.4f",
+                i + 1, len(frames), frame_path.name, len(detections), density_label, ratio,
+            )
+
+    logger.info("Đã lưu ảnh minh hoạ vào %s", out_dir)
+    logger.info("Đã lưu ảnh mask mật độ vào %s", mask_dir)
+    logger.info("Đã lưu ảnh box xe + nhãn mật độ vào %s", density_photo_dir)
+    logger.info("Đã lưu bảng tổng hợp: %s", summary_path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Quét sliding-window để test model trên ảnh chưa train.")
+    parser.add_argument("--location", default="DiaChi1")
+    args = parser.parse_args()
+    run(args.location)
+
+
+if __name__ == "__main__":
+    main()
