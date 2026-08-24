@@ -1,5 +1,6 @@
 import argparse
 import json
+import logging
 
 import joblib
 import matplotlib
@@ -27,18 +28,22 @@ from src.config import (
     training_report_path,
 )
 from src.features import build_dataset, fit_scaler_pca, transform_scaler_pca
+from src.logger import setup_logger
+
+logger = logging.getLogger(__name__)
 
 
 def train(location: str):
-    print(f"Đang xây dataset patch xe/nền từ box đã Xác nhận cho '{location}'...")
+    setup_logger("train_svm", location)
+    logger.info("Đang xây dataset patch xe/nền từ box đã Xác nhận cho '%s'...", location)
     X, y, meta = build_dataset(location)
     n_pos, n_neg = int((y == 1).sum()), int((y == 0).sum())
     n_frames = len({frame for frame, _, _ in meta})
-    print(f"Tổng {len(y)} patch ({n_pos} xe, {n_neg} nền) từ {n_frames} frame đã Xác nhận.")
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=RANDOM_STATE, stratify=y
     )
+    logger.info("Chia train/test: %d train, %d test", len(y_train), len(y_test))
 
     scaler, pca, X_train_pca = fit_scaler_pca(X_train, PCA_N_COMPONENTS)
     X_test_pca = transform_scaler_pca(X_test, scaler, pca)
@@ -48,9 +53,10 @@ def train(location: str):
     grid = GridSearchCV(
         SVC(kernel="rbf", class_weight="balanced"), param_grid, cv=max(cv_folds, 2), n_jobs=-1
     )
+    logger.info("Chạy GridSearchCV (cv=%d) trên param_grid=%s", max(cv_folds, 2), param_grid)
     grid.fit(X_train_pca, y_train)
     svm = grid.best_estimator_
-    print(f"Best params: {grid.best_params_}")
+    logger.info("Best params: %s", grid.best_params_)
 
     y_pred = svm.predict(X_test_pca)
     report = {
@@ -66,7 +72,7 @@ def train(location: str):
         "pca_n_components": int(pca.n_components_),
         "best_params": grid.best_params_,
     }
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    logger.info("Kết quả đánh giá:\n%s", json.dumps(report, ensure_ascii=False, indent=2))
 
     cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
     ConfusionMatrixDisplay(cm, display_labels=["nền", "xe"]).plot()
@@ -85,9 +91,9 @@ def train(location: str):
     with open(training_report_path(location), "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    print(f"Đã lưu model: {model_path(location)}")
-    print(f"Đã lưu confusion matrix: {confusion_matrix_path(location)}")
-    print(f"Đã lưu training report: {training_report_path(location)}")
+    logger.info("Đã lưu model: %s", model_path(location))
+    logger.info("Đã lưu confusion matrix: %s", confusion_matrix_path(location))
+    logger.info("Đã lưu training report: %s", training_report_path(location))
 
 
 def main():

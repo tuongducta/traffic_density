@@ -10,6 +10,7 @@ không bị pha loãng/nhiễu bởi vùng ngoài ROI (vỉa hè, biển hiệu,
 """
 
 import json
+import logging
 
 import cv2
 import numpy as np
@@ -23,6 +24,8 @@ from src.config import (
 )
 from src.roi import has_roi, load_roi, roi_bounding_box, roi_mask
 
+logger = logging.getLogger(__name__)
+
 
 def load_density_labels(location: str) -> dict:
     """Đọc data/density_labels/<location>.json ({frame: label_id}), nhãn lấy từ
@@ -34,7 +37,9 @@ def load_density_labels(location: str) -> dict:
             f"để nhập nhãn mật độ từ file DataSet trước."
         )
     with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+        labels = json.load(f)
+    logger.info("Đọc %d nhãn mật độ từ %s", len(labels), path)
+    return labels
 
 
 def build_occupancy_mask(shape_hw: tuple, boxes: list) -> np.ndarray:
@@ -79,7 +84,9 @@ def classify_mask(mask: np.ndarray, bundle: dict, roi: dict | None = None) -> tu
     feat = mask_features(mask, roi)[None, :]
     feat_pca = bundle["pca"].transform(bundle["scaler"].transform(feat))
     label_id = int(bundle["svm"].predict(feat_pca)[0])
-    return label_id, bundle["label_names"].get(label_id, str(label_id))
+    label_name = bundle["label_names"].get(label_id, str(label_id))
+    logger.debug("classify_mask: occupancy_ratio=%.4f -> %s", feat[0, -1], label_name)
+    return label_id, label_name
 
 
 def build_dataset(location: str):
@@ -105,8 +112,11 @@ def build_dataset(location: str):
         if img is None:
             raise FileNotFoundError(f"Không đọc được ảnh: {images_dir(location) / frame}")
         mask = build_occupancy_mask(img.shape[:2], frame_boxes)
-        features.append(mask_features(mask, roi))
+        feat = mask_features(mask, roi)
+        logger.debug("%s: label_id=%s, occupancy_ratio=%.4f", frame, label_id, feat[-1])
+        features.append(feat)
         y.append(int(label_id))
         frames.append(frame)
 
+    logger.info("Xây xong dataset mật độ: %d frame", len(frames))
     return np.stack(features), np.array(y), frames

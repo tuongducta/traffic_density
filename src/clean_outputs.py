@@ -7,6 +7,7 @@ Chạy:
 """
 
 import argparse
+import logging
 import shutil
 
 from src.config import (
@@ -16,6 +17,9 @@ from src.config import (
     detect_output_dir,
     log_path,
 )
+from src.logger import setup_logger
+
+logger = logging.getLogger(__name__)
 
 
 class DetectOutputCleaner:
@@ -40,9 +44,11 @@ class DetectOutputCleaner:
             if path.is_dir():
                 shutil.rmtree(path)
                 removed.append(f"{label}: {path}")
+                logger.debug("Đã xoá thư mục %s (%s)", path, label)
             elif path.is_file():
                 path.unlink()
                 removed.append(f"{label}: {path}")
+                logger.debug("Đã xoá file %s (%s)", path, label)
         return removed
 
 
@@ -51,14 +57,15 @@ def main():
     parser.add_argument("--location", default="DiaChi1")
     args = parser.parse_args()
 
+    setup_logger("clean_outputs", args.location)
     removed = DetectOutputCleaner(args.location).clean()
     if not removed:
-        print(f"Không có output nào để xoá cho location '{args.location}'.")
+        logger.info("Không có output nào để xoá cho location '%s'.", args.location)
         return
 
-    print(f"Đã xoá {len(removed)} mục:")
+    logger.info("Đã xoá %d mục:", len(removed))
     for item in removed:
-        print(f"  - {item}")
+        logger.info("  - %s", item)
 
 
 if __name__ == "__main__":

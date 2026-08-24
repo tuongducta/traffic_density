@@ -17,6 +17,7 @@ Chạy:
 import argparse
 import csv
 import json
+import logging
 import re
 
 from src.config import (
@@ -26,6 +27,9 @@ from src.config import (
     images_dir,
     label_status_path,
 )
+from src.logger import setup_logger
+
+logger = logging.getLogger(__name__)
 
 BOX_RE = re.compile(r"x\s*=\s*(-?\d+)\s*,\s*y\s*=\s*(-?\d+)\s*,\s*w\s*=\s*(\d+)\s*,\s*h\s*=\s*(\d+)")
 
@@ -75,10 +79,12 @@ def write_boxes_csv(path, frames: dict[str, list[tuple[int, int, int, int]]]):
 
 
 def import_location(location: str):
+    setup_logger("import_dataset", location)
     dataset_files = sorted(VEHICLE_BOXES_DIR.glob("DataSet*.csv"))
     if not dataset_files:
-        print(f"Không tìm thấy file DataSet*.csv nào trong {VEHICLE_BOXES_DIR}")
+        logger.warning("Không tìm thấy file DataSet*.csv nào trong %s", VEHICLE_BOXES_DIR)
         return
+    logger.info("Tìm thấy %d file DataSet*.csv: %s", len(dataset_files), [p.name for p in dataset_files])
 
     existing = load_existing_boxes_csv(boxes_csv_path(location))
     status_p = label_status_path(location)
@@ -92,10 +98,13 @@ def import_location(location: str):
     total_density = 0
     for dataset_path in dataset_files:
         parsed = load_dataset_csv(dataset_path)
-        print(f"{dataset_path.name}: {len(parsed)} frame box_confirmed=TRUE")
+        logger.info("%s: %d frame box_confirmed=TRUE", dataset_path.name, len(parsed))
         for frame, entry in parsed.items():
             if not (img_dir / frame).exists():
-                print(f"  [bỏ qua] Thiếu ảnh gốc {img_dir / frame} — thêm ảnh vào đó rồi chạy lại import để nhập frame này.")
+                logger.info(
+                    "[bỏ qua] Thiếu ảnh gốc %s — thêm ảnh vào đó rồi chạy lại import để nhập frame này.",
+                    img_dir / frame,
+                )
                 total_skipped += 1
                 continue
             existing[frame] = entry["boxes"]
@@ -106,7 +115,7 @@ def import_location(location: str):
                 total_density += 1
 
     if total_skipped:
-        print(f"Đã bỏ qua {total_skipped} frame vì thiếu ảnh gốc.")
+        logger.warning("Đã bỏ qua %d frame vì thiếu ảnh gốc.", total_skipped)
 
     write_boxes_csv(boxes_csv_path(location), existing)
     status_p.parent.mkdir(parents=True, exist_ok=True)
@@ -114,8 +123,11 @@ def import_location(location: str):
     density_p.parent.mkdir(parents=True, exist_ok=True)
     density_p.write_text(json.dumps(density, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"Đã gộp {total_imported_frames} frame vào {boxes_csv_path(location)} và đánh dấu Xác nhận trong {status_p}")
-    print(f"Đã gộp {total_density} nhãn mật độ vào {density_p}")
+    logger.info(
+        "Đã gộp %d frame vào %s và đánh dấu Xác nhận trong %s",
+        total_imported_frames, boxes_csv_path(location), status_p,
+    )
+    logger.info("Đã gộp %d nhãn mật độ vào %s", total_density, density_p)
 
 
 def main():

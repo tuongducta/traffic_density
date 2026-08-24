@@ -34,12 +34,12 @@ from src.config import (
     density_model_path,
     detect_density_output_dir,
     detect_output_dir,
-    log_path,
     model_path,
     test_images_dir,
 )
 from src.density_features import build_occupancy_mask, classify_mask, occupancy_ratio
 from src.geometry import non_max_suppression
+from src.logger import setup_logger
 from src.roi import box_in_roi, has_roi, load_roi
 
 BOX_COLOR = (0, 0, 255)
@@ -53,37 +53,14 @@ LABEL_THICKNESS = 1
 LABEL_MARGIN = 5
 NO_DENSITY_MODEL_LABEL = "chưa có model mật độ"
 
-logger = logging.getLogger("detect")
-
-
-def setup_logger(location: str) -> logging.Logger:
-    """Ghi log ra file .txt (outputs/logs/detect_<location>.log.txt) + console."""
-    path = log_path("detect", location)
-    path.parent.mkdir(parents=True, exist_ok=True)
-
-    formatter = logging.Formatter(
-        fmt="[%(asctime)s][%(name)s][%(levelname)s]: %(message)s",
-        datefmt="%d/%m/%Y %H:%M:%S",
-    )
-
-    logger.setLevel(logging.INFO)
-    logger.handlers.clear()  # tránh nhân đôi handler nếu run() được gọi nhiều lần trong 1 process
-
-    file_handler = logging.FileHandler(path, encoding="utf-8")
-    file_handler.setFormatter(formatter)
-    logger.addHandler(file_handler)
-
-    console_handler = logging.StreamHandler()
-    console_handler.setFormatter(formatter)
-    logger.addHandler(console_handler)
-
-    return logger
+logger = logging.getLogger(__name__)
 
 
 def load_bundle(location: str) -> dict:
     path = model_path(location)
     if not path.exists():
         raise FileNotFoundError(f"Chưa có model {path}. Chạy `python -m src.train_svm --location {location}` trước.")
+    logger.info("Đã load model xe/nền: %s", path)
     return joblib.load(path)
 
 
@@ -91,7 +68,11 @@ def load_density_bundle(location: str) -> dict | None:
     """Trả None nếu chưa train model mật độ (`python -m src.train_density`) — vẫn vẽ
     được mask, chỉ là không phân loại được."""
     path = density_model_path(location)
-    return joblib.load(path) if path.exists() else None
+    if not path.exists():
+        logger.info("Chưa có model mật độ tại %s", path)
+        return None
+    logger.info("Đã load model mật độ: %s", path)
+    return joblib.load(path)
 
 
 def _sliding_windows(img_w: int, img_h: int, roi=None):
@@ -118,7 +99,9 @@ def detect_image(image_path: str, bundle: dict, roi=None) -> list[tuple[tuple, f
     img_h, img_w = gray.shape
 
     boxes = list(_sliding_windows(img_w, img_h, roi))
+    logger.debug("%s: sinh %d cửa sổ sliding-window (đã lọc theo ROI)", image_path, len(boxes))
     if not boxes:
+        logger.debug("%s: không có cửa sổ nào trong ROI, bỏ qua", image_path)
         return []
 
     feats = []
@@ -136,7 +119,12 @@ def detect_image(image_path: str, bundle: dict, roi=None) -> list[tuple[tuple, f
         for box, score in zip(boxes, scores)
         if score > SVM_SCORE_THRESHOLD
     ]
-    return non_max_suppression(candidates, NMS_IOU_THRESHOLD)
+    detections = non_max_suppression(candidates, NMS_IOU_THRESHOLD)
+    logger.debug(
+        "%s: %d cửa sổ qua ngưỡng SVM (%.2f), còn %d sau NMS",
+        image_path, len(candidates), SVM_SCORE_THRESHOLD, len(detections),
+    )
+    return detections
 
 
 def _draw_boxes(img, detections: list[tuple[tuple, float]], roi=None):
@@ -183,7 +171,8 @@ def draw_density_mask(mask: np.ndarray, density_label: str):
 
 
 def run(location: str):
-    setup_logger(location)
+    setup_logger("detect", location)
+    logger.info("Bắt đầu detect cho location '%s'", location)
 
     bundle = load_bundle(location)
     density_bundle = load_density_bundle(location)
@@ -205,6 +194,7 @@ def run(location: str):
     frames = sorted(test_dir.glob("*.jpg"))
     if not frames:
         raise FileNotFoundError(f"Không có ảnh .jpg trong {test_dir}")
+    logger.info("Tìm thấy %d ảnh test trong %s", len(frames), test_dir)
 
     out_dir = detect_output_dir(location)
     out_dir.mkdir(parents=True, exist_ok=True)

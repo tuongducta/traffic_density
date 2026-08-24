@@ -1,0 +1,112 @@
+[23/08/2026 17:06:49][src.train_svm][INFO]: Đang xây dataset patch xe/nền từ box đã Xác nhận cho 'DiaChi1'...
+[23/08/2026 17:06:49][src.features][INFO]: Đọc 683 dòng box từ /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/vehicle_boxes/DiaChi1.csv
+[23/08/2026 17:06:49][src.features][INFO]: Còn 683 dòng box sau khi lọc theo 27 frame đã Xác nhận
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_000008_010.jpg: 16 box xe, 16 box nền tự sinh (cần 16)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_000020_983.jpg: 10 box xe, 10 box nền tự sinh (cần 10)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_000033_983.jpg: 12 box xe, 12 box nền tự sinh (cần 12)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_000257_016.jpg: 25 box xe, 25 box nền tự sinh (cần 25)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_030012_057.jpg: 10 box xe, 10 box nền tự sinh (cần 10)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_030025_047.jpg: 9 box xe, 9 box nền tự sinh (cần 9)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_030051_035.jpg: 7 box xe, 7 box nền tự sinh (cần 7)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_030104_035.jpg: 4 box xe, 4 box nền tự sinh (cần 4)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_030143_033.jpg: 12 box xe, 12 box nền tự sinh (cần 12)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_030222_042.jpg: 7 box xe, 7 box nền tự sinh (cần 7)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_030301_045.jpg: 9 box xe, 9 box nền tự sinh (cần 9)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_080005_732.jpg: 57 box xe, 57 box nền tự sinh (cần 57)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_080136_724.jpg: 33 box xe, 33 box nền tự sinh (cần 33)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_080254_745.jpg: 87 box xe, 87 box nền tự sinh (cần 87)
+[23/08/2026 17:06:49][src.features][DEBUG]: frame_20260801_080307_808.jpg: 92 box xe, 92 box nền tự sinh (cần 92)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260801_120435_311.jpg: 28 box xe, 28 box nền tự sinh (cần 28)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260801_190012_257.jpg: 76 box xe, 76 box nền tự sinh (cần 76)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260801_190432_223.jpg: 32 box xe, 32 box nền tự sinh (cần 32)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_053614_712.jpg: 11 box xe, 11 box nền tự sinh (cần 11)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_053640_715.jpg: 12 box xe, 12 box nền tự sinh (cần 12)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_053706_694.jpg: 16 box xe, 16 box nền tự sinh (cần 16)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_053758_702.jpg: 19 box xe, 19 box nền tự sinh (cần 19)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_053955_726.jpg: 20 box xe, 20 box nền tự sinh (cần 20)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_054100_730.jpg: 27 box xe, 27 box nền tự sinh (cần 27)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_054152_714.jpg: 31 box xe, 31 box nền tự sinh (cần 31)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_121430_445.jpg: 11 box xe, 11 box nền tự sinh (cần 11)
+[23/08/2026 17:06:50][src.features][DEBUG]: frame_20260804_121653_399.jpg: 10 box xe, 10 box nền tự sinh (cần 10)
+[23/08/2026 17:06:50][src.features][WARNING]: 124 box xe đã gán nhãn có tâm nằm NGOÀI vùng ROI của 'DiaChi1' — kiểm tra lại nhãn hoặc vùng ROI đã vẽ.
+[23/08/2026 17:06:50][src.features][INFO]: Xây xong dataset xe/nền: 1366 patch (683 xe, 683 nền) từ 27 frame
+[23/08/2026 17:06:50][src.train_svm][INFO]: Chia train/test: 1092 train, 274 test
+[23/08/2026 17:06:50][src.features][INFO]: Đã fit StandardScaler + PCA (256 chiều) trên 1092 mẫu
+[23/08/2026 17:06:50][src.train_svm][INFO]: Chạy GridSearchCV (cv=3) trên param_grid={'C': [1, 10, 100], 'gamma': ['scale', 0.01, 0.001]}
+[23/08/2026 17:06:53][src.train_svm][INFO]: Best params: {'C': 10, 'gamma': 0.001}
+[23/08/2026 17:06:53][src.train_svm][INFO]: Kết quả đánh giá:
+{
+  "accuracy": 0.8795620437956204,
+  "precision": 0.8823529411764706,
+  "recall": 0.8759124087591241,
+  "f1": 0.8791208791208791,
+  "n_train": 1092,
+  "n_test": 274,
+  "n_positive_total": 683,
+  "n_negative_total": 683,
+  "n_frames": 27,
+  "pca_n_components": 256,
+  "best_params": {
+    "C": 10,
+    "gamma": 0.001
+  }
+}
+[23/08/2026 17:06:53][src.train_svm][INFO]: Đã lưu model: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/vehicle_svm_DiaChi1.joblib
+[23/08/2026 17:06:53][src.train_svm][INFO]: Đã lưu confusion matrix: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/confusion_matrix_DiaChi1.png
+[23/08/2026 17:06:53][src.train_svm][INFO]: Đã lưu training report: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/training_report_DiaChi1.json
+[24/08/2026 08:36:27][src.train_svm][INFO]: Đang xây dataset patch xe/nền từ box đã Xác nhận cho 'DiaChi1'...
+[24/08/2026 08:36:27][src.features][INFO]: Đọc 683 dòng box từ /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/vehicle_boxes/DiaChi1.csv
+[24/08/2026 08:36:27][src.features][INFO]: Còn 683 dòng box sau khi lọc theo 27 frame đã Xác nhận
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_000008_010.jpg: 16 box xe, 16 box nền tự sinh (cần 16)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_000020_983.jpg: 10 box xe, 10 box nền tự sinh (cần 10)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_000033_983.jpg: 12 box xe, 12 box nền tự sinh (cần 12)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_000257_016.jpg: 25 box xe, 25 box nền tự sinh (cần 25)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_030012_057.jpg: 10 box xe, 10 box nền tự sinh (cần 10)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_030025_047.jpg: 9 box xe, 9 box nền tự sinh (cần 9)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_030051_035.jpg: 7 box xe, 7 box nền tự sinh (cần 7)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_030104_035.jpg: 4 box xe, 4 box nền tự sinh (cần 4)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_030143_033.jpg: 12 box xe, 12 box nền tự sinh (cần 12)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_030222_042.jpg: 7 box xe, 7 box nền tự sinh (cần 7)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_030301_045.jpg: 9 box xe, 9 box nền tự sinh (cần 9)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_080005_732.jpg: 57 box xe, 57 box nền tự sinh (cần 57)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_080136_724.jpg: 33 box xe, 33 box nền tự sinh (cần 33)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_080254_745.jpg: 87 box xe, 87 box nền tự sinh (cần 87)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_080307_808.jpg: 92 box xe, 92 box nền tự sinh (cần 92)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_120435_311.jpg: 28 box xe, 28 box nền tự sinh (cần 28)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_190012_257.jpg: 76 box xe, 76 box nền tự sinh (cần 76)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260801_190432_223.jpg: 32 box xe, 32 box nền tự sinh (cần 32)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_053614_712.jpg: 11 box xe, 11 box nền tự sinh (cần 11)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_053640_715.jpg: 12 box xe, 12 box nền tự sinh (cần 12)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_053706_694.jpg: 16 box xe, 16 box nền tự sinh (cần 16)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_053758_702.jpg: 19 box xe, 19 box nền tự sinh (cần 19)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_053955_726.jpg: 20 box xe, 20 box nền tự sinh (cần 20)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_054100_730.jpg: 27 box xe, 27 box nền tự sinh (cần 27)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_054152_714.jpg: 31 box xe, 31 box nền tự sinh (cần 31)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_121430_445.jpg: 11 box xe, 11 box nền tự sinh (cần 11)
+[24/08/2026 08:36:27][src.features][DEBUG]: frame_20260804_121653_399.jpg: 10 box xe, 10 box nền tự sinh (cần 10)
+[24/08/2026 08:36:27][src.features][WARNING]: 124 box xe đã gán nhãn có tâm nằm NGOÀI vùng ROI của 'DiaChi1' — kiểm tra lại nhãn hoặc vùng ROI đã vẽ.
+[24/08/2026 08:36:27][src.features][INFO]: Xây xong dataset xe/nền: 1366 patch (683 xe, 683 nền) từ 27 frame
+[24/08/2026 08:36:27][src.train_svm][INFO]: Chia train/test: 1092 train, 274 test
+[24/08/2026 08:36:28][src.features][INFO]: Đã fit StandardScaler + PCA (256 chiều) trên 1092 mẫu
+[24/08/2026 08:36:28][src.train_svm][INFO]: Chạy GridSearchCV (cv=3) trên param_grid={'C': [1, 10, 100], 'gamma': ['scale', 0.01, 0.001]}
+[24/08/2026 08:36:30][src.train_svm][INFO]: Best params: {'C': 10, 'gamma': 0.001}
+[24/08/2026 08:36:30][src.train_svm][INFO]: Kết quả đánh giá:
+{
+  "accuracy": 0.8795620437956204,
+  "precision": 0.8823529411764706,
+  "recall": 0.8759124087591241,
+  "f1": 0.8791208791208791,
+  "n_train": 1092,
+  "n_test": 274,
+  "n_positive_total": 683,
+  "n_negative_total": 683,
+  "n_frames": 27,
+  "pca_n_components": 256,
+  "best_params": {
+    "C": 10,
+    "gamma": 0.001
+  }
+}
+[24/08/2026 08:36:30][src.train_svm][INFO]: Đã lưu model: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/vehicle_svm_DiaChi1.joblib
+[24/08/2026 08:36:30][src.train_svm][INFO]: Đã lưu confusion matrix: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/confusion_matrix_DiaChi1.png
+[24/08/2026 08:36:30][src.train_svm][INFO]: Đã lưu training report: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/training_report_DiaChi1.json

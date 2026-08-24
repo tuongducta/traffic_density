@@ -10,6 +10,7 @@ Chạy:
 
 import argparse
 import json
+import logging
 from collections import Counter
 
 import joblib
@@ -38,16 +39,20 @@ from src.config import (
 )
 from src.density_features import build_dataset
 from src.features import fit_scaler_pca, transform_scaler_pca
+from src.logger import setup_logger
+
+logger = logging.getLogger(__name__)
 
 MIN_SAMPLES_PER_CLASS = 3  # 1 mẫu test + tối thiểu 2 mẫu train (đủ cho GridSearchCV cv=2)
 
 
 def train(location: str):
-    print(f"Đang xây dataset mật độ (mask box xe) cho '{location}'...")
+    setup_logger("train_density", location)
+    logger.info("Đang xây dataset mật độ (mask box xe) cho '%s'...", location)
     X, y, frames = build_dataset(location)
     counts = Counter(int(v) for v in y)
     counts_named = {DENSITY_LABEL_NAMES.get(k, k): v for k, v in sorted(counts.items())}
-    print(f"Tổng {len(y)} frame có nhãn mật độ: {counts_named}")
+    logger.info("Tổng %d frame có nhãn mật độ: %s", len(y), counts_named)
 
     too_few = {DENSITY_LABEL_NAMES.get(k, k): v for k, v in counts.items() if v < MIN_SAMPLES_PER_CLASS}
     if len(counts) < 2 or too_few:
@@ -65,6 +70,7 @@ def train(location: str):
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=RANDOM_STATE, stratify=y
     )
+    logger.info("Chia train/test: %d train, %d test", len(y_train), len(y_test))
 
     scaler, pca, X_train_pca = fit_scaler_pca(X_train, DENSITY_PCA_N_COMPONENTS)
     X_test_pca = transform_scaler_pca(X_test, scaler, pca)
@@ -74,9 +80,10 @@ def train(location: str):
     grid = GridSearchCV(
         SVC(kernel="rbf", class_weight="balanced"), param_grid, cv=max(cv_folds, 2), n_jobs=-1
     )
+    logger.info("Chạy GridSearchCV (cv=%d) trên param_grid=%s", max(cv_folds, 2), param_grid)
     grid.fit(X_train_pca, y_train)
     svm = grid.best_estimator_
-    print(f"Best params: {grid.best_params_}")
+    logger.info("Best params: %s", grid.best_params_)
 
     y_pred = svm.predict(X_test_pca)
     labels_sorted = sorted(DENSITY_LABEL_NAMES)
@@ -91,7 +98,7 @@ def train(location: str):
         "pca_n_components": int(pca.n_components_),
         "best_params": grid.best_params_,
     }
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    logger.info("Kết quả đánh giá:\n%s", json.dumps(report, ensure_ascii=False, indent=2))
 
     cm = confusion_matrix(y_test, y_pred, labels=labels_sorted)
     display_labels = [DENSITY_LABEL_NAMES[k] for k in labels_sorted]
@@ -110,9 +117,9 @@ def train(location: str):
     with open(density_training_report_path(location), "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    print(f"Đã lưu model: {density_model_path(location)}")
-    print(f"Đã lưu confusion matrix: {density_confusion_matrix_path(location)}")
-    print(f"Đã lưu training report: {density_training_report_path(location)}")
+    logger.info("Đã lưu model: %s", density_model_path(location))
+    logger.info("Đã lưu confusion matrix: %s", density_confusion_matrix_path(location))
+    logger.info("Đã lưu training report: %s", density_training_report_path(location))
 
 
 def main():

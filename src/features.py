@@ -1,4 +1,5 @@
 import json
+import logging
 
 import cv2
 import numpy as np
@@ -19,6 +20,9 @@ from src.config import (
 from src.geometry import iou
 from src.roi import box_in_roi, load_roi
 
+logger = logging.getLogger(__name__)
+
+
 def load_labeled_boxes(location: str) -> pd.DataFrame:
     """Đọc data/vehicle_boxes/<location>.csv, chỉ giữ box của các frame đã Xác nhận
     (data/label_status/<location>.json = True)."""
@@ -29,6 +33,7 @@ def load_labeled_boxes(location: str) -> pd.DataFrame:
             f"image_browser.py trước."
         )
     df = pd.read_csv(csv_path)
+    logger.info("Đọc %d dòng box từ %s", len(df), csv_path)
 
     status_p = label_status_path(location)
     if not status_p.exists():
@@ -42,6 +47,7 @@ def load_labeled_boxes(location: str) -> pd.DataFrame:
     df = df[df["frame"].isin(confirmed)].reset_index(drop=True)
     if df.empty:
         raise ValueError("Không có frame nào đã Xác nhận. Hãy Xác nhận ít nhất 1 ảnh rồi thử lại.")
+    logger.info("Còn %d dòng box sau khi lọc theo %d frame đã Xác nhận", len(df), len(confirmed))
     return df
 
 
@@ -114,17 +120,29 @@ def build_dataset(location: str):
             meta.append((frame_name, box, 1))
 
         n_neg = max(1, round(len(pos_boxes) * NEG_PER_POS))
-        for box in _sample_negative_boxes(pos_boxes, img_w, img_h, n_neg, rng, roi):
+        neg_boxes = _sample_negative_boxes(pos_boxes, img_w, img_h, n_neg, rng, roi)
+        for box in neg_boxes:
             features.append(compute_hog(_crop_resize(gray, box)))
             labels.append(0)
             meta.append((frame_name, box, 0))
-
-    if n_out_of_roi:
-        print(
-            f"[cảnh báo] {n_out_of_roi} box xe đã gán nhãn có tâm nằm NGOÀI vùng ROI "
-            f"của '{location}' — kiểm tra lại nhãn hoặc vùng ROI đã vẽ."
+        logger.debug(
+            "%s: %d box xe, %d box nền tự sinh (cần %d)",
+            frame_name, len(pos_boxes), len(neg_boxes), n_neg,
         )
 
+    if n_out_of_roi:
+        logger.warning(
+            "%d box xe đã gán nhãn có tâm nằm NGOÀI vùng ROI của '%s' — kiểm tra lại "
+            "nhãn hoặc vùng ROI đã vẽ.",
+            n_out_of_roi, location,
+        )
+
+    n_pos = int(np.sum(np.array(labels) == 1))
+    n_neg = int(np.sum(np.array(labels) == 0))
+    logger.info(
+        "Xây xong dataset xe/nền: %d patch (%d xe, %d nền) từ %d frame",
+        len(labels), n_pos, n_neg, df["frame"].nunique(),
+    )
     return np.stack(features), np.array(labels), meta
 
 
@@ -137,9 +155,9 @@ def fit_scaler_pca(X: np.ndarray, n_components: int):
     max_components = min(n_samples, n_features)
     effective_n = min(n_components, max_components)
     if effective_n < n_components:
-        print(
-            f"[cảnh báo] Số mẫu/đặc trưng không đủ cho PCA(n_components={n_components}), "
-            f"giảm xuống {effective_n}."
+        logger.warning(
+            "Số mẫu/đặc trưng không đủ cho PCA(n_components=%d), giảm xuống %d.",
+            n_components, effective_n,
         )
 
     scaler = StandardScaler()
@@ -147,6 +165,7 @@ def fit_scaler_pca(X: np.ndarray, n_components: int):
 
     pca = PCA(n_components=effective_n, random_state=RANDOM_STATE)
     X_pca = pca.fit_transform(X_scaled)
+    logger.info("Đã fit StandardScaler + PCA (%d chiều) trên %d mẫu", effective_n, n_samples)
     return scaler, pca, X_pca
 
 

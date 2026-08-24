@@ -85,6 +85,24 @@ src/
                               trên không), has_roi — dùng chung bởi
                               image_browser.py, features.py,
                               density_features.py, detect.py.
+  logger.py                   setup_logger(name, location): cấu hình ROOT
+                              logger, ghi ra outputs/logs/<name>_<location>.
+                              log.txt + console, format "[dd/mm/YYYY HH:MM:SS]
+                              [name][LEVEL]: message". FILE ghi mức DEBUG (đầy
+                              đủ, kể cả log chi tiết trong từng hàm con — dễ
+                              trace), CONSOLE chỉ hiện mức INFO (gọn, không
+                              spam màn hình). Hạ mức log của thư viện ngoài ồn
+                              (matplotlib, PIL) về WARNING để không lẫn vào
+                              file. Mọi module trong src/ chỉ cần khai báo
+                              `logger = logging.getLogger(__name__)` là tự
+                              động ghi chung vào file/console này (nhờ cơ chế
+                              propagate của logging) — %(name)s trong log hiện
+                              đúng tên module (vd "src.features") nên biết
+                              ngay dòng log xuất phát từ đâu. Mỗi CLI script
+                              (detect.py, train_svm.py, train_density.py,
+                              import_dataset.py, clean_outputs.py) gọi
+                              setup_logger("<tên script>", location) 1 lần ở
+                              đầu hàm chính.
   features.py                đọc vehicle_boxes/<location>.csv (chỉ lấy frame
                               đã Xác nhận), cắt patch xe từ mỗi box (label=1),
                               TỰ SINH patch nền ngẫu nhiên không đè lên box xe
@@ -170,8 +188,12 @@ outputs/
                               detect.py.
   detect_density/<location>/  ảnh gốc + box xe + dòng chữ mật độ gộp chung 1
                               ảnh — từ detect.py.
-  logs/                       file log .txt của các script CLI (hiện chỉ
-                              detect.py có) — detect_<location>.log.txt.
+  logs/                       file log .txt của từng script CLI, xem
+                              src/logger.py — detect_<location>.log.txt,
+                              train_svm_<location>.log.txt,
+                              train_density_<location>.log.txt,
+                              import_dataset_<location>.log.txt,
+                              clean_outputs_<location>.log.txt.
 
 image_browser.py, detect.py,
 train_svm.py, train_density.py,
