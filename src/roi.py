@@ -3,7 +3,7 @@ trên mỗi location (vd chỉ mặt đường, bỏ vỉa hè/biển hiệu/nh�
 các "vùng loại trừ" (exclude zone) bên TRONG ROI — vd vạch kẻ đường, mũi tên sơn trên
 mặt đường — hay bị nhận nhầm thành xe. Vẽ 1 lần cho cả location qua image_browser.py
 ("Vẽ ROI" cho vùng bao ngoài, "Vẽ vùng loại trừ" cho từng vùng loại trừ bên trong — có
-thể vẽ nhiều vùng loại trừ), lưu data/roi/<location>.json, dùng chung cho train
+thể vẽ nhiều vùng loại trừ), lưu data/area_/area_lane.json, dùng chung cho train
 (features.py, density_features.py) và detect (detect.py).
 
 Chưa vẽ gì cho 1 location thì mọi hàm ở đây coi như KHÔNG giới hạn (dùng cả ảnh), để

@@ -8,3 +8,8 @@
 [24/08/2026 08:35:09][src.import_dataset][INFO]: DataSet - 2026-08-04.csv: 9 frame box_confirmed=TRUE
 [24/08/2026 08:35:09][src.import_dataset][INFO]: Đã gộp 35 frame vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/vehicle_boxes/DiaChi1.csv và đánh dấu Xác nhận trong /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/label_status/DiaChi1.json
 [24/08/2026 08:35:09][src.import_dataset][INFO]: Đã gộp 33 nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/density_labels/DiaChi1.json
+[24/08/2026 13:41:49][src.import_dataset][INFO]: Tìm thấy 2 file DataSet*.csv: ['DataSet - 2026-08-01.csv', 'DataSet - 2026-08-04.csv']
+[24/08/2026 13:41:49][src.import_dataset][INFO]: DataSet - 2026-08-01.csv: 26 frame box_confirmed=TRUE
+[24/08/2026 13:41:49][src.import_dataset][INFO]: DataSet - 2026-08-04.csv: 9 frame box_confirmed=TRUE
+[24/08/2026 13:41:49][src.import_dataset][INFO]: Đã gộp 35 frame vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/vehicle_boxes/label_xe.csv và đánh dấu Xác nhận trong /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/images_status/images_check_done.json
+[24/08/2026 13:41:49][src.import_dataset][INFO]: Đã gộp 33 nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/mat_do/mat_do_xe.json

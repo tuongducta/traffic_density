@@ -5,10 +5,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_IMAGES_DIR = PROJECT_ROOT / "DataImages"
 TEST_IMAGES_DIR = PROJECT_ROOT / "test_images"
 DATA_DIR = PROJECT_ROOT / "data"
-LABEL_STATUS_DIR = DATA_DIR / "label_status"
+IMAGES_STATUS_DIR = DATA_DIR / "images_status"
 VEHICLE_BOXES_DIR = DATA_DIR / "vehicle_boxes"
-DENSITY_LABELS_DIR = DATA_DIR / "density_labels"
-ROI_DIR = DATA_DIR / "roi"
+MAT_DO_DIR = DATA_DIR / "mat_do"
+AREA_DIR = DATA_DIR / "area_"
 MODELS_DIR = PROJECT_ROOT / "models"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 DETECT_OUTPUT_DIR = OUTPUTS_DIR / "detect_test"
@@ -46,19 +46,25 @@ def log_path(name: str, location: str = DEFAULT_LOCATION) -> Path:
 
 
 def label_status_path(location: str = DEFAULT_LOCATION) -> Path:
-    return LABEL_STATUS_DIR / f"{location}.json"
+    # location giữ lại trong chữ ký hàm để không phải sửa mọi nơi gọi hàm này,
+    # nhưng KHÔNG dùng để đặt tên file nữa — dự án chỉ có 1 bộ file cố định.
+    return IMAGES_STATUS_DIR / "images_check_done.json"
 
 
 def boxes_csv_path(location: str = DEFAULT_LOCATION) -> Path:
-    return VEHICLE_BOXES_DIR / f"{location}.csv"
+    return VEHICLE_BOXES_DIR / "label_xe.csv"
+
+
+def boxes_json_path(location: str = DEFAULT_LOCATION) -> Path:
+    return VEHICLE_BOXES_DIR / "label_xe.json"
 
 
 def density_labels_path(location: str = DEFAULT_LOCATION) -> Path:
-    return DENSITY_LABELS_DIR / f"{location}.json"
+    return MAT_DO_DIR / "mat_do_xe.json"
 
 
 def roi_path(location: str = DEFAULT_LOCATION) -> Path:
-    return ROI_DIR / f"{location}.json"
+    return AREA_DIR / "area_lane.json"
 
 
 def density_model_path(location: str = DEFAULT_LOCATION) -> Path:

@@ -24,8 +24,8 @@ logger = logging.getLogger(__name__)
 
 
 def load_labeled_boxes(location: str) -> pd.DataFrame:
-    """Đọc data/vehicle_boxes/<location>.csv, chỉ giữ box của các frame đã Xác nhận
-    (data/label_status/<location>.json = True)."""
+    """Đọc data/vehicle_boxes/label_xe.csv, chỉ giữ box của các frame đã Xác nhận
+    (data/images_status/images_check_done.json = True)."""
     csv_path = boxes_csv_path(location)
     if not csv_path.exists():
         raise FileNotFoundError(

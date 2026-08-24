@@ -1,6 +1,6 @@
 """[Stage 5] Train SVM phân loại mật độ giao thông cả frame (bình thường/đông xe/
 kẹt xe) từ mask nhị phân (nền đen, box xe tô trắng) -> StandardScaler -> PCA ->
-SVM (grid-search rbf). Nhãn lấy từ data/density_labels/<location>.json, do
+SVM (grid-search rbf). Nhãn lấy từ data/mat_do/mat_do_xe.json, do
 `python -m src.import_dataset --location <location>` sinh ra từ cột label_id của
 file DataSet - <ngày>.csv.
 

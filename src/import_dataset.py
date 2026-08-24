@@ -1,13 +1,13 @@
 """Nhập nhãn từ file export dạng "DataSet - <ngày>.csv" (cột filename, box_confirmed,
 boxes multi-line "x=.., y=.., w=.., h=..", label_id mật độ) vào định dạng chuẩn của
 pipeline train:
-- data/vehicle_boxes/<location>.csv (frame,x,y,w,h) + data/label_status/<location>.json
+- data/vehicle_boxes/label_xe.csv (frame,x,y,w,h) + data/images_status/images_check_done.json
   — dùng cho src/train_svm.py (patch xe/nền).
-- data/density_labels/<location>.json ({frame: label_id}) — dùng cho
+- data/mat_do/mat_do_xe.json ({frame: label_id}) — dùng cho
   src/train_density.py (mật độ cả frame: 0=Bình thường, 1=Đông xe, 2=Kẹt xe,
   xem DENSITY_LABEL_NAMES trong src/config.py).
 
-Chỉ nhập các dòng có box_confirmed=TRUE. Frame đã có trong <location>.csv/json sẽ bị
+Chỉ nhập các dòng có box_confirmed=TRUE. Frame đã có trong các file trên sẽ bị
 GHI ĐÈ bằng dữ liệu từ file DataSet (coi đây là nguồn label mới nhất cho frame đó).
 
 Chạy:

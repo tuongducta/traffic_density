@@ -1,5 +1,26 @@
 # Mật độ phương tiện giao thông
 
+## Hình minh họa sau khi đã test, tỷ lệ trúng còn ít vì chưa có nhiều frame
+
+Kết quả chạy `python detect.py --location DiaChi1` trên ảnh test đầu tiên
+(`frame_20260801_031601_132.jpg`):
+
+**Ảnh gốc + box xe phát hiện được + nhãn mật độ** (`outputs/detect_density/`):
+
+![Kết quả detect + mật độ](outputs/detect_density/DiaChi1/frame_20260801_031601_132.jpg)
+
+**Mask nhị phân dùng làm đặc trưng phân loại mật độ** (`outputs/density_masks/`):
+
+![Mask mật độ](outputs/density_masks/DiaChi1/frame_20260801_031601_132.png)
+
+**Confusion matrix của model xe/nền** (`models/confusion_matrix_DiaChi1.png`):
+
+![Confusion matrix xe/nền](models/confusion_matrix_DiaChi1.png)
+
+**Confusion matrix của model mật độ** (`models/density_confusion_matrix_DiaChi1.png`):
+
+![Confusion matrix mật độ](models/density_confusion_matrix_DiaChi1.png)
+
 ## Diễn giải thư mục project
 
 ```
@@ -7,37 +28,51 @@ DataImages/DiaChi1/          ảnh gốc từ camera, tên file = <ngày><giờ>
                               (vd: 20260728_142103.jpg = 28/07/2026 14:21:03).
                               Đây là dữ liệu THÔ, chưa gán nhãn.
 
-data/
-  label_status/DiaChi1.json  trạng thái "đã gán nhãn xong" của từng frame —
-                              {tên_file: true/false}. true = đã bấm "Xác nhận"
-                              trong image_browser.py, khoá không cho sửa box
-                              nữa (phải bấm "Đánh label lại" mới mở khoá).
-  vehicle_boxes/DiaChi1.json working data — {tên_file: [[x, y, w, h], ...]},
-                              toạ độ box xe theo ảnh GỐC (chưa resize), tự
-                              lưu ngay mỗi lần vẽ/xoá box trong GUI.
-  vehicle_boxes/DiaChi1.csv  bản xuất phẳng của file .json ở trên (cột
-                              frame,x,y,w,h, 1 dòng/box), sinh ra khi bấm nút
-                              "Xác nhận lưu label (CSV)" — đây là input để
-                              train_svm.py xây dataset.
-  density_labels/DiaChi1.json nhãn mật độ cả frame — {tên_file: label_id},
-                              label_id: 0=Bình thường, 1=Đông xe, 2=Kẹt xe (xem
+data/                         LƯU Ý (2026-08-24): các file dưới đây đã đổi
+                              sang TÊN CỐ ĐỊNH, không còn theo <location> nữa
+                              — dự án chỉ dùng 1 location (DiaChi1) nên bỏ hẳn
+                              cách đặt tên đa-location cũ. Tham số --location
+                              vẫn còn trong các CLI (để không phải sửa lại mọi
+                              lệnh gọi hàm) nhưng KHÔNG ảnh hưởng tên file nữa.
+  images_status/
+    images_check_done.json   (trước: label_status/<location>.json) trạng thái
+                              "đã gán nhãn xong" của từng frame — {tên_file:
+                              true/false}. true = đã bấm "Xác nhận" trong
+                              image_browser.py, khoá không cho sửa box nữa
+                              (phải bấm "Đánh label lại" mới mở khoá).
+  vehicle_boxes/
+    label_xe.json             (trước: vehicle_boxes/<location>.json) working
+                              data — {tên_file: [[x, y, w, h], ...]}, toạ độ
+                              box xe theo ảnh GỐC (chưa resize), tự lưu ngay
+                              mỗi lần vẽ/xoá box trong GUI.
+    label_xe.csv               (trước: vehicle_boxes/<location>.csv) bản xuất
+                              phẳng của file .json ở trên (cột frame,x,y,w,h,
+                              1 dòng/box), sinh ra khi bấm nút "Xác nhận lưu
+                              label (CSV)" — đây là input để train_svm.py xây
+                              dataset.
+  mat_do/
+    mat_do_xe.json             (trước: density_labels/<location>.json) nhãn
+                              mật độ cả frame — {tên_file: label_id}, label_id:
+                              0=Bình thường, 1=Đông xe, 2=Kẹt xe (xem
                               DENSITY_LABEL_NAMES trong src/config.py). Sinh ra
                               từ cột label_id của file DataSet - <ngày>.csv qua
                               src/import_dataset.py — đây là input để
                               train_density.py xây dataset.
-  roi/DiaChi1.json           vùng ROI (đa giác, toạ độ ảnh gốc) giới hạn khu
-                              vực cần nhận diện xe/mật độ (vd chỉ mặt đường, bỏ
-                              vỉa hè/biển hiệu/nhà cửa xung quanh), cộng thêm
-                              các "vùng loại trừ" BÊN TRONG ROI (vd vạch kẻ
-                              đường, mũi tên sơn trên mặt đường hay bị nhận
-                              nhầm thành xe) — {"include": [[x,y], ...]|null,
-                              "exclude": [[[x,y], ...], ...]} (0 hoặc nhiều
-                              vùng loại trừ). Vẽ 1 LẦN cho cả location (dùng
-                              chung mọi frame, không phải vẽ lại từng ảnh) bằng
-                              nút "Vẽ ROI"/"Vẽ vùng loại trừ" trong
-                              image_browser.py. Chưa vẽ gì thì mọi nơi coi như
-                              không giới hạn (dùng cả ảnh). Đọc được cả file cũ
-                              chỉ có "points" (từ trước khi có vùng loại trừ).
+  area_/
+    area_lane.json             (trước: roi/<location>.json) vùng ROI (đa giác,
+                              toạ độ ảnh gốc) giới hạn khu vực cần nhận diện
+                              xe/mật độ (vd chỉ mặt đường, bỏ vỉa hè/biển
+                              hiệu/nhà cửa xung quanh), cộng thêm các "vùng
+                              loại trừ" BÊN TRONG ROI (vd vạch kẻ đường, mũi
+                              tên sơn trên mặt đường hay bị nhận nhầm thành xe)
+                              — {"include": [[x,y], ...]|null, "exclude":
+                              [[[x,y], ...], ...]} (0 hoặc nhiều vùng loại
+                              trừ). Vẽ 1 LẦN (dùng chung mọi frame, không phải
+                              vẽ lại từng ảnh) bằng nút "Vẽ ROI"/"Vẽ vùng loại
+                              trừ" trong image_browser.py. Chưa vẽ gì thì mọi
+                              nơi coi như không giới hạn (dùng cả ảnh). Đọc
+                              được cả file cũ chỉ có "points" (từ trước khi có
+                              vùng loại trừ).
 
 models/
   vehicle_svm_DiaChi1.joblib bundle model đã train: {"scaler", "pca", "svm",
@@ -74,10 +109,10 @@ src/
                               Click từng điểm trên canvas để vẽ đa giác (≥3
                               điểm), chuột phải xoá điểm cuối đang vẽ dở — vẽ 1
                               lần, áp dụng cho MỌI frame của location đó, lưu
-                              roi/<location>.json.
+                              area_/area_lane.json.
   roi.py                     I/O + hình học cho ROI (vùng bao ngoài + vùng
                               loại trừ): load_roi/save_roi/delete_roi (đọc/ghi
-                              roi/<location>.json, dạng {"include":...,
+                              area_/area_lane.json, dạng {"include":...,
                               "exclude":[...]}), roi_mask (mask nhị phân —
                               trong vùng include VÀ không trong bất kỳ vùng
                               exclude nào), roi_bounding_box (bao quanh vùng
@@ -103,7 +138,7 @@ src/
                               import_dataset.py, clean_outputs.py) gọi
                               setup_logger("<tên script>", location) 1 lần ở
                               đầu hàm chính.
-  features.py                đọc vehicle_boxes/<location>.csv (chỉ lấy frame
+  features.py                đọc vehicle_boxes/label_xe.csv (chỉ lấy frame
                               đã Xác nhận), cắt patch xe từ mỗi box (label=1),
                               TỰ SINH patch nền ngẫu nhiên không đè lên box xe
                               (label=0) vì người dùng chỉ vẽ box xe chứ không
@@ -120,11 +155,11 @@ src/
                               boxes multi-line "x=.., y=.., w=.., h=..", label_id
                               mật độ, ví dụ vehicle_boxes/DataSet - 2026-07-31.csv)
                               — gộp các dòng box_confirmed=TRUE vào
-                              vehicle_boxes/<location>.csv (ghi đè box của frame
+                              vehicle_boxes/label_xe.csv (ghi đè box của frame
                               trùng tên), đánh dấu Xác nhận trong
-                              label_status/<location>.json, và gộp label_id vào
-                              density_labels/<location>.json. Frame nào chưa có
-                              ảnh gốc trong DataImages/<location>/ thì bị bỏ qua
+                              images_status/images_check_done.json, và gộp
+                              label_id vào mat_do/mat_do_xe.json. Frame nào
+                              chưa có ảnh gốc trong DataImages/<location>/ thì bị bỏ qua
                               hoàn toàn (in cảnh báo) — chạy lại lệnh này sau khi
                               bổ sung ảnh để nhập nốt.
   density_features.py         [Stage 5] với mỗi frame có nhãn mật độ: vẽ toàn bộ
@@ -229,9 +264,10 @@ python import_dataset.py --location DiaChi1
 ```
 
 Quét mọi file `data/vehicle_boxes/DataSet*.csv`, gộp các frame box_confirmed=TRUE
-vào `vehicle_boxes/DiaChi1.csv` + đánh dấu Xác nhận trong `label_status/DiaChi1.json`,
-đồng thời gộp nhãn mật độ (cột `label_id`) vào `density_labels/DiaChi1.json`.
-Frame chưa có ảnh gốc trong `DataImages/DiaChi1/` sẽ bị bỏ qua hoàn toàn kèm cảnh báo.
+vào `vehicle_boxes/label_xe.csv` + đánh dấu Xác nhận trong
+`images_status/images_check_done.json`, đồng thời gộp nhãn mật độ (cột `label_id`)
+vào `mat_do/mat_do_xe.json`. Frame chưa có ảnh gốc trong `DataImages/DiaChi1/`
+sẽ bị bỏ qua hoàn toàn kèm cảnh báo.
 
 ### 3. Train model phân loại xe/nền (patch)
 

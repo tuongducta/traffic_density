@@ -7,11 +7,11 @@ from tkinter import ttk
 
 from PIL import Image, ImageTk
 
+from src.config import boxes_csv_path, boxes_json_path as boxes_path, label_status_path as status_path
 from src.roi import delete_roi, load_roi, save_roi
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_IMAGES_DIR = PROJECT_ROOT / "DataImages"
-LABEL_STATUS_DIR = PROJECT_ROOT / "data" / "label_status"
 VEHICLE_BOXES_DIR = PROJECT_ROOT / "data" / "vehicle_boxes"
 
 DISPLAY_MAX_SIZE = (900, 560)
@@ -38,10 +38,6 @@ def list_frames(location: str) -> list[Path]:
     return sorted(images_dir(location).glob("*.jpg"))
 
 
-def status_path(location: str) -> Path:
-    return LABEL_STATUS_DIR / f"{location}.json"
-
-
 def load_status(location: str) -> dict:
     """Trả {tên_file: True/False}. File chưa có trong dict coi như chưa gán nhãn."""
     path = status_path(location)
@@ -52,17 +48,10 @@ def load_status(location: str) -> dict:
 
 
 def save_status(location: str, status: dict) -> None:
-    LABEL_STATUS_DIR.mkdir(parents=True, exist_ok=True)
-    with open(status_path(location), "w", encoding="utf-8") as f:
+    path = status_path(location)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(status, f, ensure_ascii=False, indent=2)
-
-
-def boxes_path(location: str) -> Path:
-    return VEHICLE_BOXES_DIR / f"{location}.json"
-
-
-def boxes_csv_path(location: str) -> Path:
-    return VEHICLE_BOXES_DIR / f"{location}.csv"
 
 
 def load_boxes(location: str) -> dict:

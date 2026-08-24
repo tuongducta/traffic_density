@@ -112,3 +112,60 @@
 [24/08/2026 08:38:03][src.train_density][INFO]: Đã lưu model: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/density_svm_DiaChi1.joblib
 [24/08/2026 08:38:03][src.train_density][INFO]: Đã lưu confusion matrix: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/density_confusion_matrix_DiaChi1.png
 [24/08/2026 08:38:03][src.train_density][INFO]: Đã lưu training report: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/density_training_report_DiaChi1.json
+[24/08/2026 13:42:06][src.train_density][INFO]: Đang xây dataset mật độ (mask box xe) cho 'DiaChi1'...
+[24/08/2026 13:42:06][src.density_features][INFO]: Đọc 26 nhãn mật độ từ /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/mat_do/mat_do_xe.json
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_000008_010.jpg: label_id=0, occupancy_ratio=0.2453
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_000020_983.jpg: label_id=0, occupancy_ratio=0.4302
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_000033_983.jpg: label_id=0, occupancy_ratio=0.4578
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_000257_016.jpg: label_id=1, occupancy_ratio=0.7147
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_030012_057.jpg: label_id=0, occupancy_ratio=0.1490
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_030025_047.jpg: label_id=0, occupancy_ratio=0.0224
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_030051_035.jpg: label_id=0, occupancy_ratio=0.0864
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_030104_035.jpg: label_id=0, occupancy_ratio=0.0269
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_030143_033.jpg: label_id=0, occupancy_ratio=0.2197
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_030222_042.jpg: label_id=0, occupancy_ratio=0.4199
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_030301_045.jpg: label_id=0, occupancy_ratio=0.2994
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_080005_732.jpg: label_id=1, occupancy_ratio=0.6953
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_080136_724.jpg: label_id=0, occupancy_ratio=0.4248
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_080254_745.jpg: label_id=2, occupancy_ratio=0.8379
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_080307_808.jpg: label_id=2, occupancy_ratio=0.8234
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_120435_311.jpg: label_id=1, occupancy_ratio=0.3634
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_190012_257.jpg: label_id=2, occupancy_ratio=0.8317
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260801_190432_223.jpg: label_id=1, occupancy_ratio=0.4686
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260804_053614_712.jpg: label_id=2, occupancy_ratio=0.3787
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260804_053706_694.jpg: label_id=1, occupancy_ratio=0.3194
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260804_053758_702.jpg: label_id=1, occupancy_ratio=0.4584
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260804_053955_726.jpg: label_id=1, occupancy_ratio=0.2870
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260804_054100_730.jpg: label_id=2, occupancy_ratio=0.5550
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260804_054152_714.jpg: label_id=2, occupancy_ratio=0.5467
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260804_121430_445.jpg: label_id=0, occupancy_ratio=0.1427
+[24/08/2026 13:42:06][src.density_features][DEBUG]: frame_20260804_121653_399.jpg: label_id=0, occupancy_ratio=0.0973
+[24/08/2026 13:42:06][src.density_features][INFO]: Xây xong dataset mật độ: 26 frame
+[24/08/2026 13:42:06][src.train_density][INFO]: Tổng 26 frame có nhãn mật độ: {'Bình thường': 13, 'Đông xe': 7, 'Kẹt xe': 6}
+[24/08/2026 13:42:06][src.train_density][INFO]: Chia train/test: 21 train, 5 test
+[24/08/2026 13:42:06][src.features][WARNING]: Số mẫu/đặc trưng không đủ cho PCA(n_components=32), giảm xuống 21.
+[24/08/2026 13:42:06][src.features][INFO]: Đã fit StandardScaler + PCA (21 chiều) trên 21 mẫu
+[24/08/2026 13:42:06][src.train_density][INFO]: Chạy GridSearchCV (cv=3) trên param_grid={'C': [1, 10, 100], 'gamma': ['scale', 0.01, 0.001]}
+[24/08/2026 13:42:08][src.train_density][INFO]: Best params: {'C': 10, 'gamma': 0.001}
+[24/08/2026 13:42:08][src.train_density][INFO]: Kết quả đánh giá:
+{
+  "accuracy": 0.8,
+  "precision_macro": 0.8333333333333334,
+  "recall_macro": 0.8888888888888888,
+  "f1_macro": 0.8222222222222223,
+  "n_train": 21,
+  "n_test": 5,
+  "class_counts": {
+    "Bình thường": 13,
+    "Đông xe": 7,
+    "Kẹt xe": 6
+  },
+  "pca_n_components": 21,
+  "best_params": {
+    "C": 10,
+    "gamma": 0.001
+  }
+}
+[24/08/2026 13:42:08][src.train_density][INFO]: Đã lưu model: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/density_svm_DiaChi1.joblib
+[24/08/2026 13:42:08][src.train_density][INFO]: Đã lưu confusion matrix: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/density_confusion_matrix_DiaChi1.png
+[24/08/2026 13:42:08][src.train_density][INFO]: Đã lưu training report: /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/models/density_training_report_DiaChi1.json

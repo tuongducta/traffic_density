@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 
 def load_density_labels(location: str) -> dict:
-    """Đọc data/density_labels/<location>.json ({frame: label_id}), nhãn lấy từ
+    """Đọc data/mat_do/mat_do_xe.json ({frame: label_id}), nhãn lấy từ
     cột label_id trong file DataSet - <ngày>.csv qua src/import_dataset.py."""
     path = density_labels_path(location)
     if not path.exists():
