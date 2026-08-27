@@ -23,6 +23,8 @@ from src.config import (
     PATCH_SIZE,
     PCA_N_COMPONENTS,
     RANDOM_STATE,
+    SVM_GRID_SEARCH_CV,
+    SVM_GRID_SEARCH_SUBSAMPLE,
     confusion_matrix_path,
     model_path,
     training_report_path,
@@ -48,15 +50,32 @@ def train(location: str):
     scaler, pca, X_train_pca = fit_scaler_pca(X_train, PCA_N_COMPONENTS)
     X_test_pca = transform_scaler_pca(X_test, scaler, pca)
 
+    # Dò tham số (C, gamma) trên 1 mẫu con để nhanh hơn nếu dataset lớn — model CUỐI
+    # vẫn train lại trên toàn bộ X_train_pca/y_train bên dưới, không mất dữ liệu.
+    if len(y_train) > SVM_GRID_SEARCH_SUBSAMPLE:
+        X_search, _, y_search, _ = train_test_split(
+            X_train_pca, y_train,
+            train_size=SVM_GRID_SEARCH_SUBSAMPLE, random_state=RANDOM_STATE, stratify=y_train,
+        )
+        logger.info(
+            "Dataset lớn (%d mẫu train) — dò tham số trên mẫu con %d dòng để nhanh hơn",
+            len(y_train), len(y_search),
+        )
+    else:
+        X_search, y_search = X_train_pca, y_train
+
     param_grid = {"C": [1, 10, 100], "gamma": ["scale", 0.01, 0.001]}
-    cv_folds = min(3, min((y_train == c).sum() for c in (0, 1)))
+    cv_folds = min(SVM_GRID_SEARCH_CV, min((y_search == c).sum() for c in (0, 1)))
     grid = GridSearchCV(
         SVC(kernel="rbf", class_weight="balanced"), param_grid, cv=max(cv_folds, 2), n_jobs=-1
     )
     logger.info("Chạy GridSearchCV (cv=%d) trên param_grid=%s", max(cv_folds, 2), param_grid)
-    grid.fit(X_train_pca, y_train)
-    svm = grid.best_estimator_
-    logger.info("Best params: %s", grid.best_params_)
+    grid.fit(X_search, y_search)
+    logger.info("Best params (dò trên mẫu con): %s", grid.best_params_)
+
+    logger.info("Train lại SVM với best params trên toàn bộ %d mẫu train...", len(y_train))
+    svm = SVC(kernel="rbf", class_weight="balanced", **grid.best_params_)
+    svm.fit(X_train_pca, y_train)
 
     y_pred = svm.predict(X_test_pca)
     report = {

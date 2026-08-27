@@ -50,6 +50,15 @@ data/                         LƯU Ý (2026-08-24): các file dưới đây đã
                               1 dòng/box), sinh ra khi bấm nút "Xác nhận lưu
                               label (CSV)" — đây là input để train_svm.py xây
                               dataset.
+    nen_cung.json/.csv        patch nền (label=0) khoanh TAY qua nút "Vẽ patch
+                              nền" trong image_browser.py — dùng cho các vùng
+                              hay bị nhận nhầm thành xe (vd vệt phản chiếu ánh
+                              đèn dưới xe, quầng sáng) mà patch nền tự sinh
+                              ngẫu nhiên khó rơi trúng. Không bị khoá bởi trạng
+                              thái Xác nhận của frame. Cùng cấu trúc/quy trình
+                              xuất CSV như label_xe (nút "Xác nhận lưu label
+                              (CSV)" xuất cả 2 file cùng lúc) — train_svm.py
+                              LUÔN đưa các patch này vào (không random).
   mat_do/
     mat_do_xe.json             (trước: density_labels/<location>.json) nhãn
                               mật độ cả frame — {tên_file: label_id}, label_id:
@@ -109,7 +118,15 @@ src/
                               Click từng điểm trên canvas để vẽ đa giác (≥3
                               điểm), chuột phải xoá điểm cuối đang vẽ dở — vẽ 1
                               lần, áp dụng cho MỌI frame của location đó, lưu
-                              area_/area_lane.json.
+                              area_/area_lane.json. Có thêm nút "Vẽ patch nền"
+                              (màu xanh cyan): kéo chuột khoanh CHỦ ĐỘNG 1 vùng
+                              KHÔNG phải xe nhưng dễ bị nhận nhầm (vd vệt phản
+                              chiếu ánh đèn dưới xe ban đêm) — khác auto-gen
+                              ngẫu nhiên, vùng này LUÔN được đưa vào train làm
+                              nền (label=0). Không bị khoá bởi trạng thái Xác
+                              nhận của frame, chuột phải xoá. Lưu
+                              vehicle_boxes/nen_cung.json, xuất CSV cùng lúc với
+                              nút "Xác nhận lưu label (CSV)".
   roi.py                     I/O + hình học cho ROI (vùng bao ngoài + vùng
                               loại trừ): load_roi/save_roi/delete_roi (đọc/ghi
                               area_/area_lane.json, dạng {"include":...,
@@ -146,13 +163,25 @@ src/
                               fit StandardScaler + PCA. Patch nền chỉ sinh
                               trong vùng ROI nếu location đã vẽ ROI (tránh học
                               nhầm nền là vỉa hè/biển hiệu); cảnh báo nếu có
-                              box xe đã gán nhãn nằm ngoài ROI.
+                              box xe đã gán nhãn nằm ngoài ROI. Còn đọc thêm
+                              vehicle_boxes/nen_cung.csv (patch nền khoanh tay,
+                              xem image_browser.py) — LUÔN đưa vào (không
+                              random) cho cả frame đã có box xe lẫn frame chỉ
+                              có patch nền khoanh tay (không có box xe nào).
   train_svm.py                CLI train: gọi features.py xây dataset, train/
-                              test split, GridSearchCV SVM (kernel rbf), lưu
-                              model + report + confusion matrix vào models/.
+                              test split. Dataset lớn (>SVM_GRID_SEARCH_SUBSAMPLE
+                              mẫu, mặc định 12000): dò tham số (C, gamma) qua
+                              GridSearchCV trên 1 mẫu con ngẫu nhiên (cv=
+                              SVM_GRID_SEARCH_CV, mặc định 2) cho nhanh, rồi
+                              train lại model CUỐI 1 lần trên toàn bộ dữ liệu
+                              với tham số tốt nhất tìm được — không mất dữ
+                              liệu, chỉ đỡ tốn thời gian dò tham số (xem
+                              src/config.py). Lưu model + report + confusion
+                              matrix vào models/.
   import_dataset.py           CLI nhập nhãn từ file export ngoài dạng
                               "DataSet - <ngày>.csv" (cột filename, box_confirmed,
-                              boxes multi-line "x=.., y=.., w=.., h=..", label_id
+                              boxes multi-line "x=.., y=.., w=.., h=.." — nhận cả
+                              dấu "," lẫn ";" giữa các trường, label_id
                               mật độ, ví dụ vehicle_boxes/DataSet - 2026-07-31.csv)
                               — gộp các dòng box_confirmed=TRUE vào
                               vehicle_boxes/label_xe.csv (ghi đè box của frame

@@ -1,6 +1,6 @@
 """Nhập nhãn từ file export dạng "DataSet - <ngày>.csv" (cột filename, box_confirmed,
-boxes multi-line "x=.., y=.., w=.., h=..", label_id mật độ) vào định dạng chuẩn của
-pipeline train:
+boxes multi-line "x=.., y=.., w=.., h=.." — phân cách giữa các trường bằng dấu "," hoặc
+";" đều đọc được, label_id mật độ) vào định dạng chuẩn của pipeline train:
 - data/vehicle_boxes/label_xe.csv (frame,x,y,w,h) + data/images_status/images_check_done.json
   — dùng cho src/train_svm.py (patch xe/nền).
 - data/mat_do/mat_do_xe.json ({frame: label_id}) — dùng cho
@@ -31,7 +31,7 @@ from src.logger import setup_logger
 
 logger = logging.getLogger(__name__)
 
-BOX_RE = re.compile(r"x\s*=\s*(-?\d+)\s*,\s*y\s*=\s*(-?\d+)\s*,\s*w\s*=\s*(\d+)\s*,\s*h\s*=\s*(\d+)")
+BOX_RE = re.compile(r"x\s*=\s*(-?\d+)\s*[,;]\s*y\s*=\s*(-?\d+)\s*[,;]\s*w\s*=\s*(\d+)\s*[,;]\s*h\s*=\s*(\d+)")
 
 
 def parse_boxes(cell: str) -> list[tuple[int, int, int, int]]:

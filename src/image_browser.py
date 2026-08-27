@@ -7,7 +7,13 @@ from tkinter import ttk
 
 from PIL import Image, ImageTk
 
-from src.config import boxes_csv_path, boxes_json_path as boxes_path, label_status_path as status_path
+from src.config import (
+    boxes_csv_path,
+    boxes_json_path as boxes_path,
+    hard_negative_csv_path,
+    hard_negative_json_path as hard_neg_path,
+    label_status_path as status_path,
+)
 from src.roi import delete_roi, load_roi, save_roi
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +34,7 @@ ROI_COLOR = "#00b050"
 ROI_DRAFT_COLOR = "#2e8b57"
 ROI_EXCLUDE_COLOR = "#ff8c00"
 ROI_EXCLUDE_DRAFT_COLOR = "#cc7000"
+HARD_NEG_COLOR = "#00bcd4"
 
 
 def images_dir(location: str) -> Path:
@@ -84,6 +91,38 @@ def export_boxes_csv(location: str, boxes: dict) -> tuple[Path, int]:
     return path, n_rows
 
 
+def load_hard_neg(location: str) -> dict:
+    """Trả {tên_file: [[x, y, w, h], ...]} — patch nền CHỦ ĐỘNG khoanh tay (vd vệt
+    phản chiếu ánh đèn, quầng sáng hay bị nhận nhầm thành xe), khác với patch nền
+    tự sinh ngẫu nhiên trong features.py."""
+    path = hard_neg_path(location)
+    if not path.exists():
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_hard_neg(location: str, boxes: dict) -> None:
+    path = hard_neg_path(location)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(boxes, f, ensure_ascii=False, indent=2)
+
+
+def export_hard_neg_csv(location: str, boxes: dict) -> tuple[Path, int]:
+    path = hard_negative_csv_path(location)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    n_rows = 0
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["frame", "x", "y", "w", "h"])
+        for frame_name in sorted(boxes):
+            for x, y, w, h in boxes[frame_name]:
+                writer.writerow([frame_name, x, y, w, h])
+                n_rows += 1
+    return path, n_rows
+
+
 class ImageBrowser(tk.Tk):
     def __init__(self, location: str):
         super().__init__()
@@ -95,6 +134,8 @@ class ImageBrowser(tk.Tk):
         self.tk_image = None  # giữ reference tránh bị garbage-collected
         self.status = load_status(location)  # {tên_file: True/False}
         self.boxes = load_boxes(location)  # {tên_file: [[x, y, w, h], ...]} toạ độ ảnh gốc
+        self.hard_neg = load_hard_neg(location)  # {tên_file: [[x, y, w, h], ...]} patch nền khoanh tay
+        self.hard_neg_mode = False
         self.scale = (1.0, 1.0)  # tỉ lệ ảnh hiển thị / ảnh gốc, cập nhật mỗi lần load ảnh
         self._draw_start = None
         self._draft_rect_id = None
@@ -202,6 +243,20 @@ class ImageBrowser(tk.Tk):
         self.roi_status_var = tk.StringVar()
         ttk.Label(right, textvariable=self.roi_status_var, foreground="#555555").pack(
             anchor=tk.W, pady=(2, 0)
+        )
+
+        # --- Patch nền khoanh tay (vd vệt phản chiếu ánh đèn, quầng sáng hay bị
+        # nhận nhầm thành xe) — chủ động đánh dấu label=0 thay vì để tự sinh ngẫu
+        # nhiên. Không bị khoá bởi trạng thái "Xác nhận" của frame. ---
+        hard_neg_bar = ttk.Frame(right)
+        hard_neg_bar.pack(fill=tk.X, pady=(4, 0))
+        self.hard_neg_btn = ttk.Button(
+            hard_neg_bar, text="Vẽ patch nền", command=self._toggle_hard_neg_mode
+        )
+        self.hard_neg_btn.pack(side=tk.LEFT)
+        self.hard_neg_status_var = tk.StringVar()
+        ttk.Label(hard_neg_bar, textvariable=self.hard_neg_status_var, foreground="#555555").pack(
+            side=tk.LEFT, padx=(12, 0)
         )
 
         # --- Bảng thông tin box đã vẽ (dạng CSV: x, y, w, h) ---
@@ -322,6 +377,35 @@ class ImageBrowser(tk.Tk):
             self.canvas.create_rectangle(x1, y1, x2, y2, outline=BOX_COLOR, width=2, tags="box")
         self._refresh_box_tree()
 
+    # --- Patch nền khoanh tay (label=0 chủ động, xem features.py) ---
+
+    def _toggle_hard_neg_mode(self):
+        self.hard_neg_mode = not self.hard_neg_mode
+        self.hard_neg_btn.config(text="Tắt vẽ patch nền" if self.hard_neg_mode else "Vẽ patch nền")
+        if self.hard_neg_mode and self.roi_draw_mode:
+            self.roi_draw_mode = None
+            self.roi_draft = []
+            self.roi_btn.config(text="Vẽ ROI")
+            self.exclude_btn.config(text="Vẽ vùng loại trừ")
+            self._redraw_roi()
+            self._update_roi_status()
+        self._update_hard_neg_status()
+
+    def _update_hard_neg_status(self):
+        name = self.frames[self.index].name
+        n = len(self.hard_neg.get(name, []))
+        mode_text = "ĐANG BẬT — kéo chuột vẽ patch nền, chuột phải xoá" if self.hard_neg_mode else "tắt"
+        self.hard_neg_status_var.set(f"Patch nền frame này: {n} · Chế độ vẽ: {mode_text}")
+
+    def _redraw_hard_neg(self):
+        self.canvas.delete("hard_neg")
+        name = self.frames[self.index].name
+        sx, sy = self.scale
+        for x, y, w, h in self.hard_neg.get(name, []):
+            x1, y1, x2, y2 = x * sx, y * sy, (x + w) * sx, (y + h) * sy
+            self.canvas.create_rectangle(x1, y1, x2, y2, outline=HARD_NEG_COLOR, width=2, tags="hard_neg")
+        self._update_hard_neg_status()
+
     # --- Vẽ vùng ROI + vùng loại trừ (dùng chung mọi frame của location) ---
 
     def _toggle_roi_include_mode(self):
@@ -329,6 +413,10 @@ class ImageBrowser(tk.Tk):
         self.roi_draft = []
         self.roi_btn.config(text="Huỷ vẽ ROI" if self.roi_draw_mode == "include" else "Vẽ ROI")
         self.exclude_btn.config(text="Vẽ vùng loại trừ")
+        if self.roi_draw_mode:
+            self.hard_neg_mode = False
+            self.hard_neg_btn.config(text="Vẽ patch nền")
+            self._update_hard_neg_status()
         self._redraw_roi()
         self._update_roi_status()
 
@@ -339,6 +427,10 @@ class ImageBrowser(tk.Tk):
             text="Huỷ vẽ vùng loại trừ" if self.roi_draw_mode == "exclude" else "Vẽ vùng loại trừ"
         )
         self.roi_btn.config(text="Vẽ ROI")
+        if self.roi_draw_mode:
+            self.hard_neg_mode = False
+            self.hard_neg_btn.config(text="Vẽ patch nền")
+            self._update_hard_neg_status()
         self._redraw_roi()
         self._update_roi_status()
 
@@ -459,11 +551,14 @@ class ImageBrowser(tk.Tk):
 
     def _save_labels_csv(self):
         path, n_rows = export_boxes_csv(self.location, self.boxes)
+        hn_path, hn_rows = export_hard_neg_csv(self.location, self.hard_neg)
         try:
             shown_path = path.relative_to(PROJECT_ROOT)
         except ValueError:
             shown_path = path
-        self.save_msg_var.set(f"Đã lưu {n_rows} dòng nhãn xe vào {shown_path}")
+        self.save_msg_var.set(
+            f"Đã lưu {n_rows} dòng nhãn xe vào {shown_path}, {hn_rows} dòng patch nền vào {hn_path.name}"
+        )
 
     def _on_canvas_press(self, event):
         if self.roi_draw_mode:
@@ -471,6 +566,12 @@ class ImageBrowser(tk.Tk):
             self.roi_draft.append((round(event.x / sx), round(event.y / sy)))
             self._redraw_roi()
             self._update_roi_status()
+            return
+        if self.hard_neg_mode:
+            self._draw_start = (event.x, event.y)
+            self._draft_rect_id = self.canvas.create_rectangle(
+                event.x, event.y, event.x, event.y, outline=HARD_NEG_COLOR, width=2, dash=(4, 2)
+            )
             return
         if self._is_labeled(self.index):
             return
@@ -503,6 +604,13 @@ class ImageBrowser(tk.Tk):
         sx, sy = self.scale
         box = [round(x1 / sx), round(y1 / sy), round((x2 - x1) / sx), round((y2 - y1) / sy)]
         name = self.frames[self.index].name
+
+        if self.hard_neg_mode:
+            self.hard_neg.setdefault(name, []).append(box)
+            save_hard_neg(self.location, self.hard_neg)
+            self._redraw_hard_neg()
+            return
+
         self.boxes.setdefault(name, []).append(box)
         save_boxes(self.location, self.boxes)
         self._redraw_boxes()
@@ -515,9 +623,23 @@ class ImageBrowser(tk.Tk):
                 self._redraw_roi()
                 self._update_roi_status()
             return
+        name = self.frames[self.index].name
+        if self.hard_neg_mode:
+            box_list = self.hard_neg.get(name, [])
+            if not box_list:
+                return
+            sx, sy = self.scale
+            ox, oy = event.x / sx, event.y / sy
+            for i in range(len(box_list) - 1, -1, -1):
+                x, y, w, h = box_list[i]
+                if x <= ox <= x + w and y <= oy <= y + h:
+                    del box_list[i]
+                    save_hard_neg(self.location, self.hard_neg)
+                    self._redraw_hard_neg()
+                    return
+            return
         if self._is_labeled(self.index):
             return
-        name = self.frames[self.index].name
         box_list = self.boxes.get(name, [])
         if not box_list:
             return
@@ -558,6 +680,7 @@ class ImageBrowser(tk.Tk):
         self._redraw_boxes()
         self._redraw_roi()
         self._update_roi_status()
+        self._redraw_hard_neg()
 
         self.caption_var.set(f"[{idx + 1}/{len(self.frames)}] {path.name}")
         self.back_btn.state(["disabled"] if idx == 0 else ["!disabled"])

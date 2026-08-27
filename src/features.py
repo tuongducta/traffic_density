@@ -14,6 +14,7 @@ from src.config import (
     PATCH_SIZE,
     RANDOM_STATE,
     boxes_csv_path,
+    hard_negative_csv_path,
     images_dir,
     label_status_path,
 )
@@ -51,6 +52,21 @@ def load_labeled_boxes(location: str) -> pd.DataFrame:
     return df
 
 
+def load_hard_negative_boxes(location: str) -> dict:
+    """Đọc data/vehicle_boxes/nen_cung.csv ({frame: [box, ...]}) — patch nền
+    CHỦ ĐỘNG khoanh tay qua image_browser.py (nút "Vẽ patch nền"), vd vệt phản
+    chiếu ánh đèn/quầng sáng hay bị nhận nhầm thành xe. Trả {} nếu chưa có file
+    (tính năng tuỳ chọn, không bắt buộc phải có)."""
+    path = hard_negative_csv_path(location)
+    if not path.exists():
+        return {}
+    hn_df = pd.read_csv(path)
+    result: dict = {}
+    for frame, group in hn_df.groupby("frame"):
+        result[frame] = list(group[["x", "y", "w", "h"]].itertuples(index=False, name=None))
+    return result
+
+
 def _to_gray(image_path) -> np.ndarray:
     img = cv2.imread(str(image_path))
     if img is None:
@@ -58,9 +74,18 @@ def _to_gray(image_path) -> np.ndarray:
     return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
 
-def _crop_resize(gray: np.ndarray, box: tuple) -> np.ndarray:
+def _crop_resize(gray: np.ndarray, box: tuple) -> np.ndarray | None:
+    """Cắt patch theo box, CLIP về trong biên ảnh trước khi cắt — phòng box có toạ
+    độ âm/vượt biên (vd xe bị cắt ở rìa khung hình, lấy từ DataSet CSV không qua
+    kiểm tra biên). Trả None nếu box không còn phần nào nằm trong ảnh sau khi clip
+    (khi đó dùng slice Python thô như trước sẽ ra mảng rỗng và cv2.resize crash)."""
+    img_h, img_w = gray.shape
     x, y, w, h = box
-    patch = gray[y:y + h, x:x + w]
+    x0, y0 = max(0, x), max(0, y)
+    x1, y1 = min(img_w, x + w), min(img_h, y + h)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    patch = gray[y0:y1, x0:x1]
     return cv2.resize(patch, PATCH_SIZE, interpolation=cv2.INTER_AREA)
 
 
@@ -104,10 +129,29 @@ def build_dataset(location: str):
     df = load_labeled_boxes(location)
     rng = np.random.default_rng(RANDOM_STATE)
     roi = load_roi(location)
+    hard_neg = load_hard_negative_boxes(location)
     n_out_of_roi = 0
+    n_hard_neg = 0
+
+    def _add_hard_neg(frame_name: str, gray: np.ndarray):
+        nonlocal n_hard_neg
+        for box in hard_neg.get(frame_name, []):
+            patch = _crop_resize(gray, box)
+            if patch is None:
+                logger.warning(
+                    "%s: patch nền khoanh tay %s nằm hoàn toàn ngoài ảnh — bỏ qua.",
+                    frame_name, box,
+                )
+                continue
+            features.append(compute_hog(patch))
+            labels.append(0)
+            meta.append((frame_name, box, 0))
+            n_hard_neg += 1
 
     features, labels, meta = [], [], []
+    processed_frames = set()
     for frame_name, group in df.groupby("frame"):
+        processed_frames.add(frame_name)
         gray = _to_gray(images_dir(location) / frame_name)
         img_h, img_w = gray.shape
         pos_boxes = list(group[["x", "y", "w", "h"]].itertuples(index=False, name=None))
@@ -115,20 +159,38 @@ def build_dataset(location: str):
         for box in pos_boxes:
             if not box_in_roi(box, roi):
                 n_out_of_roi += 1
-            features.append(compute_hog(_crop_resize(gray, box)))
+            patch = _crop_resize(gray, box)
+            if patch is None:
+                logger.warning(
+                    "%s: box xe %s nằm hoàn toàn ngoài ảnh (kiểm tra lại nhãn) — bỏ qua patch này.",
+                    frame_name, box,
+                )
+                continue
+            features.append(compute_hog(patch))
             labels.append(1)
             meta.append((frame_name, box, 1))
 
         n_neg = max(1, round(len(pos_boxes) * NEG_PER_POS))
         neg_boxes = _sample_negative_boxes(pos_boxes, img_w, img_h, n_neg, rng, roi)
         for box in neg_boxes:
-            features.append(compute_hog(_crop_resize(gray, box)))
+            patch = _crop_resize(gray, box)
+            if patch is None:
+                continue
+            features.append(compute_hog(patch))
             labels.append(0)
             meta.append((frame_name, box, 0))
+
+        _add_hard_neg(frame_name, gray)
         logger.debug(
             "%s: %d box xe, %d box nền tự sinh (cần %d)",
             frame_name, len(pos_boxes), len(neg_boxes), n_neg,
         )
+
+    # Frame chỉ có patch nền khoanh tay, chưa có box xe nào (không thuộc df ở trên)
+    # — vẫn phải đưa vào, không thì dữ liệu đã khoanh sẽ bị bỏ sót âm thầm.
+    for frame_name in set(hard_neg) - processed_frames:
+        gray = _to_gray(images_dir(location) / frame_name)
+        _add_hard_neg(frame_name, gray)
 
     if n_out_of_roi:
         logger.warning(
@@ -136,6 +198,8 @@ def build_dataset(location: str):
             "nhãn hoặc vùng ROI đã vẽ.",
             n_out_of_roi, location,
         )
+    if n_hard_neg:
+        logger.info("Đã thêm %d patch nền khoanh tay (chủ động, không random)", n_hard_neg)
 
     n_pos = int(np.sum(np.array(labels) == 1))
     n_neg = int(np.sum(np.array(labels) == 0))

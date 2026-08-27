@@ -59,6 +59,14 @@ def boxes_json_path(location: str = DEFAULT_LOCATION) -> Path:
     return VEHICLE_BOXES_DIR / "label_xe.json"
 
 
+def hard_negative_json_path(location: str = DEFAULT_LOCATION) -> Path:
+    return VEHICLE_BOXES_DIR / "nen_cung.json"
+
+
+def hard_negative_csv_path(location: str = DEFAULT_LOCATION) -> Path:
+    return VEHICLE_BOXES_DIR / "nen_cung.csv"
+
+
 def density_labels_path(location: str = DEFAULT_LOCATION) -> Path:
     return MAT_DO_DIR / "mat_do_xe.json"
 
@@ -100,6 +108,14 @@ HOG_PARAMS = dict(
     block_norm="L2-Hys",
 )
 PCA_N_COMPONENTS = 256
+
+# ---- GridSearchCV (train_svm.py) trên dataset lớn rất chậm (RBF-SVM ~O(n^2)-O(n^3)
+# theo số mẫu). Chỉ dò tham số (C, gamma) trên 1 mẫu con ngẫu nhiên tối đa
+# SVM_GRID_SEARCH_SUBSAMPLE dòng (giữ tỉ lệ xe/nền), với SVM_GRID_SEARCH_CV fold —
+# model CUỐI vẫn train lại 1 lần trên TOÀN BỘ dữ liệu train với tham số tốt nhất tìm
+# được, nên không mất dữ liệu, chỉ đỡ tốn thời gian ở bước dò tham số. ----
+SVM_GRID_SEARCH_SUBSAMPLE = 12000
+SVM_GRID_SEARCH_CV = 2
 
 # ---- Sinh patch nền (negative) tự động quanh các box xe đã gán nhãn ----
 NEG_PER_POS = 1.0  # tỉ lệ số patch nền / số patch xe, tính riêng theo từng frame
