@@ -1,8 +1,8 @@
 {
-  "accuracy": 0.7951807228915663,
-  "precision_macro": 0.7852648116998412,
-  "recall_macro": 0.7839262187088275,
-  "f1_macro": 0.7822673828865779,
+  "accuracy": 0.7981927710843374,
+  "precision_macro": 0.7940182117601472,
+  "recall_macro": 0.7841207102076667,
+  "f1_macro": 0.7863292554435981,
   "n_train": 1329,
   "n_test": 332,
   "class_counts": {

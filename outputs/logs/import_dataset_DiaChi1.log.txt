@@ -434,3 +434,10 @@
 [27/08/2026 10:42:03][src.import_dataset][INFO]: DataSet - 2026-08-04.csv: 291 frame box_confirmed=TRUE
 [27/08/2026 10:42:03][src.import_dataset][INFO]: Đã gộp 1656 frame vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/vehicle_boxes/label_xe.csv và đánh dấu Xác nhận trong /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/images_status/images_check_done.json
 [27/08/2026 10:42:03][src.import_dataset][INFO]: Đã gộp 1653 nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/mat_do/mat_do_xe.json
+[27/08/2026 17:06:42][src.import_dataset][INFO]: Tìm thấy 4 file DataSet*.csv: ['DataSet - 2026-08-01.csv', 'DataSet - 2026-08-02.csv', 'DataSet - 2026-08-03.csv', 'DataSet - 2026-08-04.csv']
+[27/08/2026 17:06:42][src.import_dataset][INFO]: DataSet - 2026-08-01.csv: 364 frame box_confirmed=TRUE
+[27/08/2026 17:06:42][src.import_dataset][INFO]: DataSet - 2026-08-02.csv: 501 frame box_confirmed=TRUE
+[27/08/2026 17:06:42][src.import_dataset][INFO]: DataSet - 2026-08-03.csv: 500 frame box_confirmed=TRUE
+[27/08/2026 17:06:42][src.import_dataset][INFO]: DataSet - 2026-08-04.csv: 291 frame box_confirmed=TRUE
+[27/08/2026 17:06:42][src.import_dataset][INFO]: Đã gộp 1656 frame vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/vehicle_boxes/label_xe.csv và đánh dấu Xác nhận trong /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/images_status/images_check_done.json
+[27/08/2026 17:06:42][src.import_dataset][INFO]: Đã gộp 1653 nhãn mật độ vào /Users/ductuongta/Documents/Sau_dai_hoc_Hutech/Ngôn ngữ tự nhiên/BaiThiCuoiKy/MatDoPhuongTienGiaoThong/data/mat_do/mat_do_xe.json
