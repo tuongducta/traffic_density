@@ -1,5 +1,207 @@
 # Mật độ phương tiện giao thông
 
+## Khởi chạy nhanh
+
+### 1. Chuẩn bị môi trường Python
+
+Trên macOS nên dùng Python 3.11 của Homebrew cùng Tk 8.6. Không dùng Python
+3.9 đi kèm Xcode vì Tk 8.5 có thể làm giao diện `image_browser.py` bị crash.
+
+```bash
+brew install python@3.11 python-tk@3.11
+
+cd /Users/thangtran/Workplace/master_s_degree/traffic_density
+/opt/homebrew/bin/python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+Kiểm tra môi trường:
+
+```bash
+python --version
+python -c "import tkinter as tk; print('Tk:', tk.TkVersion)"
+python -m compileall src image_browser.py import_dataset.py train_svm.py train_density.py detect.py clean_outputs.py
+```
+
+Mỗi lần mở Terminal mới, cần vào project và kích hoạt lại môi trường:
+
+```bash
+cd /Users/thangtran/Workplace/master_s_degree/traffic_density
+source .venv/bin/activate
+```
+
+## Chép dữ liệu vào project
+
+Dự án hiện chỉ đọc ảnh có phần mở rộng **`.jpg`**. Tên ảnh phải là duy nhất vì
+tên file được dùng làm khoá liên kết ảnh với box, trạng thái xác nhận và nhãn
+mật độ.
+
+> **Quan trọng:** Git không lưu các file JPG (`.gitignore` có `*.jpg`). Sau khi
+> clone/pull code, `DataImages/DiaChi1/` chỉ có thể chứa file giữ chỗ `text`;
+> phải chép lại ảnh từ nguồn dữ liệu ngoài nếu muốn import nhãn hoặc train lại.
+> Các file label và model `.joblib` vẫn có trong repository.
+
+Có hai cách chạy:
+
+- **Chỉ dùng model có sẵn để detect:** không cần ảnh train; chỉ cần chép ảnh mới
+  vào `test_images/DiaChi1/` rồi chạy `detect.py`.
+- **Train lại model:** phải chép ảnh gốc vào `DataImages/DiaChi1/`; tên ảnh phải
+  khớp chính xác với `filename` trong các file `DataSet*.csv`/label.
+
+### Ảnh dùng để gán nhãn và train
+
+Chép ảnh train vào:
+
+```text
+DataImages/DiaChi1/
+```
+
+Ví dụ chép toàn bộ JPG từ một thư mục ngoài project:
+
+```bash
+mkdir -p DataImages/DiaChi1
+cp -n /duong-dan-den-du-lieu-train/*.jpg DataImages/DiaChi1/
+```
+
+Có thể chép thêm ảnh vào thư mục này rồi mở lại GUI. Không xoá hoặc đổi tên ảnh
+đã gán nhãn, nếu không các bản ghi trong `data/` sẽ không còn khớp với ảnh.
+
+Kiểm tra đã chép được bao nhiêu ảnh:
+
+```bash
+find DataImages/DiaChi1 -maxdepth 1 -type f -name '*.jpg' | wc -l
+```
+
+Nếu kết quả là `0`, chưa thể import label hoặc train lại model.
+
+Sau khi chép ảnh, mở giao diện:
+
+```bash
+python image_browser.py --location DiaChi1
+```
+
+Trong GUI:
+
+1. Vẽ ROI dùng chung cho camera nếu chưa có.
+2. Vẽ box quanh từng xe; có thể dùng **Vẽ patch nền** cho vùng thường bị nhận
+   nhầm là xe.
+3. Bấm **Xác nhận** cho từng frame hoàn tất.
+4. Bấm **Xác nhận lưu label (CSV)** trước khi train.
+
+### Nhập ảnh và nhãn từ file DataSet export
+
+Nếu đã có file `DataSet - <ngày>.csv`, cần chép **cả ảnh gốc lẫn CSV**:
+
+```bash
+mkdir -p DataImages/DiaChi1 data/vehicle_boxes
+cp -n /duong-dan-den-anh/*.jpg DataImages/DiaChi1/
+cp "/duong-dan-den-csv/DataSet - 2026-08-01.csv" data/vehicle_boxes/
+python import_dataset.py --location DiaChi1
+```
+
+CSV cần có các cột chính:
+
+```text
+filename,box_confirmed,boxes,label_id
+```
+
+- Chỉ dòng có `box_confirmed=TRUE` được nhập.
+- `filename` phải trùng chính xác với tên ảnh trong `DataImages/DiaChi1/`.
+- `boxes` chứa một hoặc nhiều dòng dạng `x=231; y=167; w=41; h=55` (dấu
+  phẩy cũng được hỗ trợ).
+- `label_id`: `0=Bình thường`, `1=Đông xe`, `2=Kẹt xe`.
+- Frame thiếu ảnh gốc sẽ bị bỏ qua; chép ảnh còn thiếu rồi chạy lại lệnh import.
+- Nếu frame đã tồn tại, box và nhãn của frame đó được cập nhật theo CSV mới;
+  các frame khác được giữ nguyên.
+- Lệnh import quét **tất cả** file khớp `data/vehicle_boxes/DataSet*.csv`, không
+  chỉ file vừa chép vào.
+
+Sau import, nên mở GUI để kiểm tra trực quan box/ROI trước khi train.
+
+### Ảnh chỉ dùng để test/detect
+
+Chép ảnh chưa từng dùng để train vào thư mục riêng:
+
+```bash
+mkdir -p test_images/DiaChi1
+cp -n /duong-dan-den-du-lieu-test/*.jpg test_images/DiaChi1/
+```
+
+Không chép cùng một frame vào cả `DataImages/DiaChi1/` và
+`test_images/DiaChi1/`; nếu trùng dữ liệu, kết quả test sẽ không phản ánh khả
+năng tổng quát hoá của model.
+
+Kiểm tra số ảnh test:
+
+```bash
+find test_images/DiaChi1 -maxdepth 1 -type f -name '*.jpg' | wc -l
+```
+
+### Luồng A — dùng model có sẵn để detect ngay
+
+Repository đã có `models/vehicle_svm_DiaChi1.joblib` và
+`models/density_svm_DiaChi1.joblib`. Sau khi chép ảnh test, chạy:
+
+```bash
+python clean_outputs.py --location DiaChi1
+python detect.py --location DiaChi1
+```
+
+Luồng này không cần chạy `import_dataset.py`, `image_browser.py`,
+`train_svm.py` hoặc `train_density.py`.
+
+### Luồng B — nhập/gán nhãn và train lại
+
+Thứ tự đầy đủ:
+
+1. Chép đủ ảnh gốc vào `DataImages/DiaChi1/`.
+2. Chép `DataSet*.csv` rồi chạy `import_dataset.py`, hoặc tự gán box trong GUI.
+3. Mở GUI kiểm tra box, ROI, vùng loại trừ và patch nền; xuất CSV nếu có chỉnh
+   sửa trong GUI.
+4. Train model xe/nền.
+5. Train model mật độ nếu dữ liệu có nhãn mật độ.
+6. Chép ảnh chưa từng train vào `test_images/DiaChi1/` và chạy detect.
+
+## Chạy toàn bộ pipeline
+
+```bash
+# 1. Train model nhận diện patch xe/nền
+python train_svm.py --location DiaChi1
+
+# 2. Train model mật độ
+python train_density.py --location DiaChi1
+
+# 3. Xoá output detect cũ nếu đang thay bộ ảnh test
+python clean_outputs.py --location DiaChi1
+
+# 4. Detect ảnh test, áp dụng ROI + sliding window + SVM + NMS
+python detect.py --location DiaChi1
+```
+
+Kết quả chính:
+
+```text
+models/vehicle_svm_DiaChi1.joblib
+models/density_svm_DiaChi1.joblib
+models/training_report_DiaChi1.json
+models/density_training_report_DiaChi1.json
+outputs/detect_test/DiaChi1/
+outputs/density_masks/DiaChi1/
+outputs/detect_density/DiaChi1/
+outputs/detect_test/DiaChi1_summary.csv
+outputs/logs/
+```
+
+Nếu chỉ cần nhận diện xe mà chưa đủ nhãn mật độ, có thể bỏ qua
+`train_density.py`. `detect.py` vẫn tạo box và mask, nhưng không phân loại được
+ba mức mật độ.
+
+Code yêu cầu tối thiểu 2 lớp mật độ và mỗi lớp xuất hiện phải có ít nhất 3
+frame. Để model đủ cả ba kết quả `Bình thường`, `Đông xe`, `Kẹt xe`, nên có ít
+nhất 3 frame cho **mỗi** label `0`, `1`, `2`; số lượng thực tế nên lớn hơn nhiều.
+
 ## Hình minh họa sau khi đã test, tỷ lệ trúng còn ít vì chưa có nhiều frame
 
 Kết quả chạy `python detect.py --location DiaChi1` trên ảnh test đầu tiên
@@ -24,9 +226,10 @@ Kết quả chạy `python detect.py --location DiaChi1` trên ảnh test đầu
 ## Diễn giải thư mục project
 
 ```
-DataImages/DiaChi1/          ảnh gốc từ camera, tên file = <ngày><giờ>.jpg
-                              (vd: 20260728_142103.jpg = 28/07/2026 14:21:03).
-                              Đây là dữ liệu THÔ, chưa gán nhãn.
+DataImages/DiaChi1/          ảnh JPG gốc từ camera. Tên file phải duy nhất và
+                              khớp chính xác với filename trong CSV/label (vd:
+                              frame_20260801_031601_132.jpg). Đây là dữ liệu
+                              THÔ, chưa gán nhãn.
 
 data/                         LƯU Ý (2026-08-24): các file dưới đây đã đổi
                               sang TÊN CỐ ĐỊNH, không còn theo <location> nữa
@@ -207,7 +410,7 @@ src/
                               còn ít, để stratify không vỡ), GridSearchCV SVM
                               (kernel rbf, 3 lớp: Bình thường/Đông xe/Kẹt xe),
                               lưu model + report + confusion matrix vào models/.
-                              Báo lỗi rõ ràng nếu thiếu ≥3 frame/lớp mật độ.
+                              Cần ít nhất 2 lớp; mỗi lớp xuất hiện cần ≥3 frame.
   detect.py                   CLI test: quét sliding-window trên ảnh chưa từng
                               train (test_images/<location>/) bằng model
                               vehicle_svm — chỉ quét trong vùng ROI, bỏ qua cả
@@ -267,9 +470,8 @@ import_dataset.py, clean_outputs.py
                               `python train_svm.py --location DiaChi1` thay vì
                               `python -m src.train_svm --location DiaChi1`.
 
-.venv/                       môi trường Python đã cài sẵn (cv2, numpy, pandas,
-                              scikit-learn, scikit-image, joblib, matplotlib,
-                              Pillow) — không commit vào git.
+.venv/                       môi trường Python cục bộ, tạo theo mục "Khởi chạy
+                              nhanh" và không commit vào git.
 ```
 
 ### 1. Đánh label phương tiện
@@ -311,9 +513,9 @@ Chạy xong thì nó lưu model vào thư mục này:  `models/vehicle_svm_DiaCh
 python train_density.py --location DiaChi1
 ```
 
-Cần mỗi lớp mật độ (Bình thường/Đông xe/Kẹt xe) có ít nhất 3 frame đã nhập qua
-bước 2, nếu không sẽ báo lỗi rõ ràng thiếu bao nhiêu. Chạy xong lưu model vào
-`models/density_svm_DiaChi1.joblib`.
+Cần ít nhất 2 lớp mật độ, mỗi lớp xuất hiện có ít nhất 3 frame đã nhập qua bước
+2. Để phân loại đủ Bình thường/Đông xe/Kẹt xe thì cần dữ liệu cho cả ba lớp.
+Chạy xong lưu model vào `models/density_svm_DiaChi1.joblib`.
 
 ### 5. Test/detect: vẽ box xe + mask mật độ trên ảnh chưa train
 
