@@ -1,7 +1,7 @@
 frame,n_detected,density_label,occupancy_ratio
-frame_20260801_000336_022.jpg,17,Bình thường,0.2262
-frame_20260801_031916_162.jpg,37,Đông xe,0.4928
-frame_20260801_083839_922.jpg,115,Kẹt xe,0.7751
-frame_20260801_113848_111.jpg,45,Đông xe,0.3655
-frame_20260801_162900_667.jpg,28,Bình thường,0.3588
-frame_20260801_193544_394.jpg,69,Kẹt xe,0.5815
+frame_20260801_000336_022.jpg,2,Bình thường,0.0401
+frame_20260801_031916_162.jpg,6,Bình thường,0.0872
+frame_20260801_083839_922.jpg,37,Đông xe,0.4126
+frame_20260801_113848_111.jpg,10,Bình thường,0.0811
+frame_20260801_162900_667.jpg,9,Bình thường,0.1651
+frame_20260801_193544_394.jpg,14,Bình thường,0.1510
