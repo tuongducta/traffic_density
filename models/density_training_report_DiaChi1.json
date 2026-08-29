@@ -1,14 +1,14 @@
 {
-  "accuracy": 0.7981927710843374,
-  "precision_macro": 0.7940182117601472,
-  "recall_macro": 0.7841207102076667,
-  "f1_macro": 0.7863292554435981,
-  "n_train": 1329,
-  "n_test": 332,
+  "accuracy": 0.8631840796019901,
+  "precision_macro": 0.8493066023844745,
+  "recall_macro": 0.851554915936708,
+  "f1_macro": 0.850380904012189,
+  "n_train": 1606,
+  "n_test": 402,
   "class_counts": {
-    "Bình thường": 808,
-    "Đông xe": 524,
-    "Kẹt xe": 329
+    "Bình thường": 897,
+    "Đông xe": 678,
+    "Kẹt xe": 433
   },
   "pca_n_components": 32,
   "best_params": {

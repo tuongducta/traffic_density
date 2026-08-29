@@ -41,8 +41,10 @@ def detect_density_output_dir(location: str = DEFAULT_LOCATION) -> Path:
     return DETECT_DENSITY_OUTPUT_DIR / location
 
 
-def log_path(name: str, location: str = DEFAULT_LOCATION) -> Path:
-    return LOG_DIR / f"{name}_{location}.log.txt"
+def log_path(name: str = "", location: str = DEFAULT_LOCATION) -> Path:
+    # name/location giữ lại trong chữ ký hàm để không phải sửa mọi nơi gọi hàm này,
+    # nhưng KHÔNG dùng để đặt tên file nữa — mọi script CLI ghi chung 1 file log.
+    return LOG_DIR / "app.log.txt"
 
 
 def label_status_path(location: str = DEFAULT_LOCATION) -> Path:
@@ -107,7 +109,8 @@ HOG_PARAMS = dict(
     cells_per_block=(2, 2),
     block_norm="L2-Hys",
 )
-PCA_N_COMPONENTS = 256
+PCA_N_COMPONENTS = 128  # đổi từ 256 (2026-08-27): accuracy giảm ~0.3% (0.955->0.952)
+# nhưng train nhanh gấp ~2.1 lần (đo trên 63763 mẫu: 1354s -> 639s) — đánh đổi hợp lý.
 
 # ---- GridSearchCV (train_svm.py) trên dataset lớn rất chậm (RBF-SVM ~O(n^2)-O(n^3)
 # theo số mẫu). Chỉ dò tham số (C, gamma) trên 1 mẫu con ngẫu nhiên tối đa

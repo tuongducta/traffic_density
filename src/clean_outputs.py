@@ -1,6 +1,7 @@
 """Dọn dẹp output do detect.py sinh ra cho 1 location (ảnh box xe, mask mật độ,
-ảnh gộp box+mật độ, bảng tổng hợp, log) — dùng khi muốn chạy test lại với bộ
-ảnh test_images/<location>/ mới mà không phải tự vào từng thư mục outputs/ xoá tay.
+ảnh gộp box+mật độ, bảng tổng hợp) — dùng khi muốn chạy test lại với bộ ảnh
+test_images/<location>/ mới mà không phải tự vào từng thư mục outputs/ xoá tay.
+KHÔNG đụng tới outputs/logs/app.log.txt — file log này dùng chung cho mọi script.
 
 Chạy:
     python clean_outputs.py --location DiaChi1
@@ -15,7 +16,6 @@ from src.config import (
     density_mask_output_dir,
     detect_density_output_dir,
     detect_output_dir,
-    log_path,
 )
 from src.logger import setup_logger
 
@@ -34,7 +34,9 @@ class DetectOutputCleaner:
             "mask mật độ": density_mask_output_dir(self.location),
             "ảnh box xe + mật độ": detect_density_output_dir(self.location),
             "bảng tổng hợp": DETECT_OUTPUT_DIR / f"{self.location}_summary.csv",
-            "log": log_path("detect", self.location),
+            # KHÔNG xoá log ở đây: từ khi log dùng chung 1 file cho mọi script
+            # (xem src/logger.py), xoá nó ở đây sẽ xoá luôn lịch sử log của
+            # train_svm/train_density/import_dataset chứ không chỉ của detect.py.
         }
 
     def clean(self) -> list[str]:
