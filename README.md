@@ -328,6 +328,19 @@ sẽ bị bỏ qua hoàn toàn kèm cảnh báo.
 ```bash
 python train_svm.py --location DiaChi1
 ```
+
+Trên máy Linux/Google Colab có NVIDIA GPU và đã cài RAPIDS cuML, thêm `--gpu`
+để tăng tốc StandardScaler, PCA, GridSearchCV và SVM bằng `cuml.accel`:
+
+```bash
+python train_svm.py --location DiaChi1 --gpu
+python train_density.py --location DiaChi1 --gpu
+python detect.py --location DiaChi1 --gpu
+```
+
+HOG và thao tác đọc/resize ảnh của OpenCV vẫn chạy trên CPU, nên GPU có thể
+nhàn trong giai đoạn dựng dataset. Không thêm `--gpu` thì toàn bộ pipeline giữ
+nguyên backend scikit-learn CPU.
 Chạy xong thì nó lưu model vào thư mục này:  `models/vehicle_svm_DiaChi1.joblib`.
 
 ### 4. Train model phân loại mật độ (bình thường/đông xe/kẹt xe)
