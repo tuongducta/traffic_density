@@ -1,16 +1,37 @@
 {
-  "accuracy": 0.9576184640522876,
-  "precision": 0.9558044806517312,
-  "recall": 0.9595174810877122,
-  "f1": 0.9576573818998061,
-  "n_train": 78334,
-  "n_test": 19584,
-  "n_positive_total": 48909,
-  "n_negative_total": 49009,
+  "accuracy": 0.9468564802885854,
+  "precision": 0.9214798779887828,
+  "recall": 0.9166095722814916,
+  "f1": 0.9190382728164868,
+  "n_train": 125853,
+  "n_test": 31048,
+  "n_positive_total": 57983,
+  "n_negative_total": 98918,
   "n_frames": 2005,
+  "n_augmented_positive": 9474,
+  "n_hard_negative": 1900,
+  "split_type": "grouped_by_frame",
+  "n_train_frames": 1601,
+  "n_holdout_frames": 401,
+  "train_holdout_overlap": 0,
+  "patch_metrics_are_diagnostic_only": true,
   "pca_n_components": 128,
   "best_params": {
-    "C": 10,
+    "C": 100,
     "gamma": 0.001
-  }
+  },
+  "hog_params": {
+    "orientations": 9,
+    "pixels_per_cell": [
+      8,
+      8
+    ],
+    "cells_per_block": [
+      2,
+      2
+    ],
+    "block_norm": "L2-Hys"
+  },
+  "negative_per_positive": 2.0,
+  "positive_augmentation_rate": 0.25
 }
