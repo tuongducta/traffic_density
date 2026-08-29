@@ -329,6 +329,20 @@ sẽ bị bỏ qua hoàn toàn kèm cảnh báo.
 python train_svm.py --location DiaChi1
 ```
 
+Để chạy đầy đủ baseline → 2 vòng hard-negative mining → retrain cuối:
+
+```bash
+python improve_vehicle_model.py --location DiaChi1 --rounds 2
+```
+
+Training dùng **grouped split theo frame** nên patch cùng một frame không còn rơi
+vào cả train và holdout. Metric patch trong `training_report_*.json` chỉ dùng để
+chẩn đoán; không thay thế metric detection trên ảnh độc lập.
+
+Nếu có frame đã xác nhận hoàn toàn không chứa xe, tạo
+`data/vehicle_boxes/background_frames.csv` theo mẫu cùng tên `_template.csv`.
+Không tự đưa frame chưa gán nhãn vào danh sách này.
+
 Trên máy Linux/Google Colab có NVIDIA GPU và đã cài RAPIDS cuML, thêm `--gpu`
 để tăng tốc StandardScaler, PCA, GridSearchCV và SVM bằng `cuml.accel`:
 
@@ -341,6 +355,38 @@ python detect.py --location DiaChi1 --gpu
 HOG và thao tác đọc/resize ảnh của OpenCV vẫn chạy trên CPU, nên GPU có thể
 nhàn trong giai đoạn dựng dataset. Không thêm `--gpu` thì toàn bộ pipeline giữ
 nguyên backend scikit-learn CPU.
+
+### Benchmark detection độc lập
+
+Chuẩn bị 100–200 ảnh mới trong `benchmark_images/<location>/` và tạo
+`data/evaluation/benchmark.csv` theo mẫu `data/evaluation/benchmark_template.csv`:
+
+```csv
+frame,x,y,w,h,condition,split
+frame_day_001.jpg,120,80,30,42,day,validation
+frame_night_001.jpg,200,100,35,48,night,test
+```
+
+Mỗi box là một dòng. Với frame không có xe, vẫn tạo một dòng có `frame`,
+`condition`, `split` và để trống `x,y,w,h`. Ảnh benchmark không được chép vào
+`DataImages/` hoặc dùng để hard-negative mining.
+
+```bash
+python evaluate_detection.py --location DiaChi1 \
+  --images-dir benchmark_images/DiaChi1 \
+  --annotations data/evaluation/benchmark.csv \
+  --split validation --tune
+
+python evaluate_detection.py --location DiaChi1 \
+  --images-dir benchmark_images/DiaChi1 \
+  --annotations data/evaluation/benchmark.csv \
+  --split test
+```
+
+Validation chọn threshold cân bằng F1 và ghi threshold vào model bundle. Test
+không tune lại. Kết quả gồm Precision, Recall, F1, AP@IoU=0.5, count MAE, báo
+cáo riêng ngày/đêm, predictions CSV và failure gallery trong
+`outputs/evaluation/<location>/<split>/`.
 Chạy xong thì nó lưu model vào thư mục này:  `models/vehicle_svm_DiaChi1.joblib`.
 
 ### 4. Train model phân loại mật độ (bình thường/đông xe/kẹt xe)
