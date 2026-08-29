@@ -7,12 +7,17 @@ import pandas as pd
 from skimage.feature import hog
 
 from src.config import (
+    BACKGROUND_NEGATIVES_PER_FRAME,
     HOG_PARAMS,
+    MIN_ANNOTATION_SIZE,
     NEG_MAX_IOU,
     NEG_PER_POS,
     NEG_SIZE_JITTER,
     PATCH_SIZE,
+    POS_AUGMENTATION_RATE,
+    POS_AUGMENTATIONS_PER_PATCH,
     RANDOM_STATE,
+    background_frames_csv_path,
     boxes_csv_path,
     hard_negative_csv_path,
     images_dir,
@@ -46,6 +51,13 @@ def load_labeled_boxes(location: str) -> pd.DataFrame:
     confirmed = {name for name, done in status.items() if done}
 
     df = df[df["frame"].isin(confirmed)].reset_index(drop=True)
+    invalid = (df["w"] < MIN_ANNOTATION_SIZE) | (df["h"] < MIN_ANNOTATION_SIZE)
+    if invalid.any():
+        logger.warning(
+            "Bỏ %d box nhỏ hơn %dx%d vì HOG không đủ thông tin ổn định.",
+            int(invalid.sum()), MIN_ANNOTATION_SIZE, MIN_ANNOTATION_SIZE,
+        )
+        df = df[~invalid].reset_index(drop=True)
     if df.empty:
         raise ValueError("Không có frame nào đã Xác nhận. Hãy Xác nhận ít nhất 1 ảnh rồi thử lại.")
     logger.info("Còn %d dòng box sau khi lọc theo %d frame đã Xác nhận", len(df), len(confirmed))
@@ -65,6 +77,17 @@ def load_hard_negative_boxes(location: str) -> dict:
     for frame, group in hn_df.groupby("frame"):
         result[frame] = list(group[["x", "y", "w", "h"]].itertuples(index=False, name=None))
     return result
+
+
+def load_background_frames(location: str) -> list[str]:
+    """Frame đã xác nhận không có phương tiện; không tự coi frame chưa label là nền."""
+    path = background_frames_csv_path(location)
+    if not path.exists():
+        return []
+    data = pd.read_csv(path)
+    if "frame" not in data.columns:
+        raise ValueError(f"{path} phải có cột frame")
+    return sorted(set(data["frame"].dropna().astype(str)))
 
 
 def _to_gray(image_path) -> np.ndarray:
@@ -89,16 +112,24 @@ def _crop_resize(gray: np.ndarray, box: tuple) -> np.ndarray | None:
     return cv2.resize(patch, PATCH_SIZE, interpolation=cv2.INTER_AREA)
 
 
-def _sample_negative_boxes(pos_boxes: list, img_w: int, img_h: int, n_needed: int, rng, roi=None) -> list:
+def _sample_negative_boxes(
+    pos_boxes: list,
+    img_w: int,
+    img_h: int,
+    n_needed: int,
+    rng,
+    roi=None,
+    size_pool: list | None = None,
+) -> list:
     """Sinh tối đa n_needed box nền ngẫu nhiên trong 1 frame, không chồng lấn nhiều
     (IoU <= NEG_MAX_IOU) với bất kỳ box xe nào của frame đó. Nếu location đã vẽ ROI
     (xem src/roi.py), chỉ sinh box nền có tâm nằm trong ROI — tránh học nhầm nền là
     vỉa hè/biển hiệu/nhà cửa ngoài khu vực cần nhận diện."""
     negatives = []
-    if not pos_boxes or n_needed <= 0:
+    if (not pos_boxes and not size_pool) or n_needed <= 0:
         return negatives
 
-    sizes = [(w, h) for _, _, w, h in pos_boxes]
+    sizes = size_pool or [(w, h) for _, _, w, h in pos_boxes]
     max_attempts = n_needed * 50
     attempts = 0
     while len(negatives) < n_needed and attempts < max_attempts:
@@ -123,13 +154,31 @@ def compute_hog(patch_gray: np.ndarray) -> np.ndarray:
     return hog(patch_gray, feature_vector=True, **HOG_PARAMS)
 
 
-def build_dataset(location: str):
+def augment_positive_patch(patch: np.ndarray, rng) -> np.ndarray:
+    """Augment nhẹ, deterministic theo RNG; chỉ gọi cho positive patch train.
+
+    Brightness/gamma giúp phủ ngày-đêm, blur/noise mô phỏng camera nén và chuyển động.
+    """
+    image = patch.astype(np.float32) / 255.0
+    gamma = float(rng.uniform(0.65, 1.45))
+    contrast = float(rng.uniform(0.8, 1.2))
+    brightness = float(rng.uniform(-0.12, 0.12))
+    image = np.clip((image ** gamma) * contrast + brightness, 0.0, 1.0)
+    if rng.random() < 0.5:
+        image = cv2.GaussianBlur(image, (3, 3), 0)
+    if rng.random() < 0.5:
+        image = np.clip(image + rng.normal(0, 0.02, image.shape), 0.0, 1.0)
+    return np.asarray(image * 255.0, dtype=np.uint8)
+
+
+def build_dataset(location: str, augment_frames: set[str] | None = None):
     """Trả (X, y, meta): X là ma trận đặc trưng HOG thô (chưa scale/PCA), y là
     nhãn 0=nền/1=xe, meta là list[(frame, box, label)] để truy vết từng patch."""
     df = load_labeled_boxes(location)
     rng = np.random.default_rng(RANDOM_STATE)
     roi = load_roi(location)
     hard_neg = load_hard_negative_boxes(location)
+    background_frames = load_background_frames(location)
     n_out_of_roi = 0
     n_hard_neg = 0
 
@@ -175,6 +224,16 @@ def build_dataset(location: str):
             features.append(compute_hog(patch))
             labels.append(1)
             meta.append((frame_name, box, 1))
+            if (
+                augment_frames
+                and frame_name in augment_frames
+                and rng.random() < POS_AUGMENTATION_RATE
+            ):
+                for _ in range(POS_AUGMENTATIONS_PER_PATCH):
+                    augmented = augment_positive_patch(patch, rng)
+                    features.append(compute_hog(augmented))
+                    labels.append(1)
+                    meta.append((frame_name, box, 1))
 
         n_neg = max(1, round(len(pos_boxes) * NEG_PER_POS))
         neg_boxes = _sample_negative_boxes(pos_boxes, img_w, img_h, n_neg, rng, roi)
@@ -203,6 +262,28 @@ def build_dataset(location: str):
         gray = _to_gray(img_path)
         _add_hard_neg(frame_name, gray)
 
+    # Chỉ dùng frame được liệt kê tường minh là không có xe. Không lấy frame chưa
+    # gán nhãn làm nền vì có thể biến phương tiện thật thành negative sai.
+    size_pool = list(df[["w", "h"]].itertuples(index=False, name=None))
+    for frame_name in background_frames:
+        if frame_name in processed_frames:
+            logger.warning("%s vừa có box xe vừa nằm trong background_frames.csv — bỏ nhãn nền.", frame_name)
+            continue
+        img_path = images_dir(location) / frame_name
+        if not img_path.exists():
+            n_missing_image += 1
+            logger.warning("%s: thiếu ảnh nền %s — bỏ qua.", frame_name, img_path)
+            continue
+        gray = _to_gray(img_path)
+        img_h, img_w = gray.shape
+        boxes = _sample_negative_boxes(
+            [], img_w, img_h, BACKGROUND_NEGATIVES_PER_FRAME, rng, roi, size_pool
+        )
+        for box in boxes:
+            features.append(compute_hog(_crop_resize(gray, box)))
+            labels.append(0)
+            meta.append((frame_name, box, 0))
+
     if n_missing_image:
         logger.warning(
             "%d frame bị bỏ qua vì thiếu ảnh gốc trong %s — dữ liệu train nhỏ hơn dự kiến.",
@@ -221,7 +302,7 @@ def build_dataset(location: str):
     n_pos = int(np.sum(np.array(labels) == 1))
     n_neg = int(np.sum(np.array(labels) == 0))
     logger.info(
-        "Xây xong dataset xe/nền: %d patch (%d xe, %d nền) từ %d frame",
+        "Xây xong dataset xe/nền: %d patch (%d xe gồm augmentation, %d nền) từ %d frame",
         len(labels), n_pos, n_neg, df["frame"].nunique(),
     )
     return np.stack(features), np.array(labels), meta
@@ -252,3 +333,4 @@ def fit_scaler_pca(X: np.ndarray, n_components: int):
 
 def transform_scaler_pca(X: np.ndarray, scaler, pca) -> np.ndarray:
     return pca.transform(scaler.transform(X))
+    background_frames_csv_path,

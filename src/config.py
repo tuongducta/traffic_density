@@ -11,6 +11,7 @@ MAT_DO_DIR = DATA_DIR / "mat_do"
 AREA_DIR = DATA_DIR / "area_"
 MODELS_DIR = PROJECT_ROOT / "models"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+EVALUATION_OUTPUT_DIR = OUTPUTS_DIR / "evaluation"
 DETECT_OUTPUT_DIR = OUTPUTS_DIR / "detect_test"
 DENSITY_MASK_OUTPUT_DIR = OUTPUTS_DIR / "density_masks"
 DETECT_DENSITY_OUTPUT_DIR = OUTPUTS_DIR / "detect_density"
@@ -69,6 +70,10 @@ def hard_negative_csv_path(location: str = DEFAULT_LOCATION) -> Path:
     return VEHICLE_BOXES_DIR / "nen_cung.csv"
 
 
+def background_frames_csv_path(location: str = DEFAULT_LOCATION) -> Path:
+    return VEHICLE_BOXES_DIR / "background_frames.csv"
+
+
 def density_labels_path(location: str = DEFAULT_LOCATION) -> Path:
     return MAT_DO_DIR / "mat_do_xe.json"
 
@@ -101,6 +106,10 @@ def confusion_matrix_path(location: str = DEFAULT_LOCATION) -> Path:
     return MODELS_DIR / f"confusion_matrix_{location}.png"
 
 
+def evaluation_output_dir(location: str = DEFAULT_LOCATION) -> Path:
+    return EVALUATION_OUTPUT_DIR / location
+
+
 # ---- Trích đặc trưng: HOG trên từng patch (xe hoặc nền), đã resize về PATCH_SIZE ----
 PATCH_SIZE = (64, 64)  # (width, height)
 HOG_PARAMS = dict(
@@ -121,9 +130,18 @@ SVM_GRID_SEARCH_SUBSAMPLE = 12000
 SVM_GRID_SEARCH_CV = 2
 
 # ---- Sinh patch nền (negative) tự động quanh các box xe đã gán nhãn ----
-NEG_PER_POS = 1.0  # tỉ lệ số patch nền / số patch xe, tính riêng theo từng frame
+NEG_PER_POS = 2.0  # nhiều nền hơn để giảm false-positive khi quét sliding-window
 NEG_MAX_IOU = 0.1  # patch nền bị loại nếu chồng lấn (IoU) với bất kỳ box xe nào > ngưỡng này
 NEG_SIZE_JITTER = (0.85, 1.15)  # co giãn ngẫu nhiên kích thước box nền quanh box xe cùng frame
+POS_AUGMENTATIONS_PER_PATCH = 1
+POS_AUGMENTATION_RATE = 0.25  # tránh làm dataset RBF-SVM phình gấp đôi
+MIN_ANNOTATION_SIZE = 5
+GROUP_HOLDOUT_SIZE = 0.2
+HARD_NEGATIVE_ROUNDS = 2
+HARD_NEGATIVE_MAX_FRAMES = 250
+HARD_NEGATIVE_PER_FRAME = 5
+HARD_NEGATIVE_SCORE_THRESHOLD = 0.0
+BACKGROUND_NEGATIVES_PER_FRAME = 20
 
 RANDOM_STATE = 42
 
@@ -146,3 +164,5 @@ WINDOW_SIZES = [(9, 16), (13, 22), (19, 31), (27, 42), (46, 54), (82, 94)]
 WINDOW_STRIDE_RATIO = 0.5  # bước trượt = tỉ lệ này * chiều rộng cửa sổ (tối thiểu 8px)
 SVM_SCORE_THRESHOLD = 0.6  # decision_function > ngưỡng này mới coi là "xe" (0 = biên phân loại)
 NMS_IOU_THRESHOLD = 0.3  # gộp các box trùng nhau nhiều (IoU > ngưỡng) về 1 box điểm cao nhất
+NMS_IOM_THRESHOLD = 0.7  # intersection / diện tích box nhỏ hơn — bắt box lồng nhau khác scale
+NMS_CENTER_DISTANCE_RATIO = 0.35  # tâm gần nhau so với cạnh nhỏ nhất -> cùng một phương tiện

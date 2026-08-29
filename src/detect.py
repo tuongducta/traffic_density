@@ -25,6 +25,8 @@ from skimage.feature import hog
 from src.config import (
     DETECT_OUTPUT_DIR,
     HOG_PARAMS,
+    NMS_CENTER_DISTANCE_RATIO,
+    NMS_IOM_THRESHOLD,
     NMS_IOU_THRESHOLD,
     PATCH_SIZE,
     SVM_SCORE_THRESHOLD,
@@ -75,22 +77,38 @@ def load_density_bundle(location: str) -> dict | None:
     return joblib.load(path)
 
 
-def _sliding_windows(img_w: int, img_h: int, roi=None):
+def _sliding_windows(img_w: int, img_h: int, roi=None, perspective_windows=None):
     """roi: {"include": [...], "exclude": [[...], ...]} (xem src/roi.py). Nếu có, chỉ
     sinh cửa sổ có tâm nằm trong vùng include và KHÔNG nằm trong vùng loại trừ nào —
     tránh quét/nhận nhầm vùng ngoài khu vực cần nhận diện (vỉa hè, biển hiệu, nhà cửa)
     lẫn vạch kẻ đường/mũi tên sơn trên mặt đường."""
-    for ww, wh in WINDOW_SIZES:
+    profiles = perspective_windows or []
+    sizes = WINDOW_SIZES
+    if profiles:
+        sizes = list(dict.fromkeys(tuple(size) for profile in profiles for size in profile["sizes"]))
+    for ww, wh in sizes:
         if ww >= img_w or wh >= img_h:
             continue
         stride = max(8, int(ww * WINDOW_STRIDE_RATIO))
         for y in range(0, img_h - wh, stride):
             for x in range(0, img_w - ww, stride):
-                if box_in_roi((x, y, ww, wh), roi):
+                center_y_ratio = (y + wh / 2) / max(img_h, 1)
+                valid_perspective = not profiles or any(
+                    profile["y_min"] <= center_y_ratio < profile["y_max"]
+                    and (ww, wh) in [tuple(size) for size in profile["sizes"]]
+                    for profile in profiles
+                )
+                if valid_perspective and box_in_roi((x, y, ww, wh), roi):
                     yield x, y, ww, wh
 
 
-def detect_image(image_path: str, bundle: dict, roi=None) -> list[tuple[tuple, float]]:
+def detect_image(
+    image_path: str,
+    bundle: dict,
+    roi=None,
+    score_threshold: float | None = None,
+    nms_iou_threshold: float | None = None,
+) -> list[tuple[tuple, float]]:
     """Trả list [(box, score), ...] sau NMS — box=(x,y,w,h) trên ảnh gốc."""
     img = cv2.imread(image_path)
     if img is None:
@@ -98,7 +116,9 @@ def detect_image(image_path: str, bundle: dict, roi=None) -> list[tuple[tuple, f
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     img_h, img_w = gray.shape
 
-    boxes = list(_sliding_windows(img_w, img_h, roi))
+    boxes = list(
+        _sliding_windows(img_w, img_h, roi, bundle.get("perspective_windows"))
+    )
     logger.debug("%s: sinh %d cửa sổ sliding-window (đã lọc theo ROI)", image_path, len(boxes))
     if not boxes:
         logger.debug("%s: không có cửa sổ nào trong ROI, bỏ qua", image_path)
@@ -114,15 +134,28 @@ def detect_image(image_path: str, bundle: dict, roi=None) -> list[tuple[tuple, f
     X_pca = bundle["pca"].transform(bundle["scaler"].transform(X))
     scores = bundle["svm"].decision_function(X_pca)
 
+    score_threshold = (
+        bundle.get("score_threshold", SVM_SCORE_THRESHOLD)
+        if score_threshold is None else score_threshold
+    )
+    nms_iou_threshold = (
+        bundle.get("nms_iou_threshold", NMS_IOU_THRESHOLD)
+        if nms_iou_threshold is None else nms_iou_threshold
+    )
     candidates = [
         (box, float(score))
         for box, score in zip(boxes, scores)
-        if score > SVM_SCORE_THRESHOLD
+        if score > score_threshold
     ]
-    detections = non_max_suppression(candidates, NMS_IOU_THRESHOLD)
+    detections = non_max_suppression(
+        candidates,
+        nms_iou_threshold,
+        bundle.get("nms_iom_threshold", NMS_IOM_THRESHOLD),
+        bundle.get("nms_center_distance_ratio", NMS_CENTER_DISTANCE_RATIO),
+    )
     logger.debug(
         "%s: %d cửa sổ qua ngưỡng SVM (%.2f), còn %d sau NMS",
-        image_path, len(candidates), SVM_SCORE_THRESHOLD, len(detections),
+        image_path, len(candidates), score_threshold, len(detections),
     )
     return detections
 
