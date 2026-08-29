@@ -26702,3 +26702,353 @@
 [29/08/2026 15:08:37][src.detect][INFO]: Đã lưu ảnh mask mật độ vào /content/traffic_density/outputs/density_masks/DiaChi1
 [29/08/2026 15:08:37][src.detect][INFO]: Đã lưu ảnh box xe + nhãn mật độ vào /content/traffic_density/outputs/detect_density/DiaChi1
 [29/08/2026 15:08:37][src.detect][INFO]: Đã lưu bảng tổng hợp: /content/traffic_density/outputs/detect_test/DiaChi1_summary.csv
+[29/08/2026 15:14:33][src.clean_outputs][DEBUG]: Đã xoá thư mục /content/traffic_density/outputs/detect_test/DiaChi1 (ảnh box xe)
+[29/08/2026 15:14:33][src.clean_outputs][DEBUG]: Đã xoá thư mục /content/traffic_density/outputs/density_masks/DiaChi1 (mask mật độ)
+[29/08/2026 15:14:33][src.clean_outputs][DEBUG]: Đã xoá thư mục /content/traffic_density/outputs/detect_density/DiaChi1 (ảnh box xe + mật độ)
+[29/08/2026 15:14:33][src.clean_outputs][DEBUG]: Đã xoá file /content/traffic_density/outputs/detect_test/DiaChi1_summary.csv (bảng tổng hợp)
+[29/08/2026 15:14:33][src.clean_outputs][INFO]: Đã xoá 4 mục:
+[29/08/2026 15:14:33][src.clean_outputs][INFO]:   - ảnh box xe: /content/traffic_density/outputs/detect_test/DiaChi1
+[29/08/2026 15:14:33][src.clean_outputs][INFO]:   - mask mật độ: /content/traffic_density/outputs/density_masks/DiaChi1
+[29/08/2026 15:14:33][src.clean_outputs][INFO]:   - ảnh box xe + mật độ: /content/traffic_density/outputs/detect_density/DiaChi1
+[29/08/2026 15:14:33][src.clean_outputs][INFO]:   - bảng tổng hợp: /content/traffic_density/outputs/detect_test/DiaChi1_summary.csv
+[29/08/2026 15:14:42][src.detect][INFO]: Bắt đầu detect cho location 'DiaChi1'
+[29/08/2026 15:14:42][src.detect][INFO]: Đã load model xe/nền: /content/traffic_density/models/vehicle_svm_DiaChi1.joblib
+[29/08/2026 15:14:43][src.detect][INFO]: Đã load model mật độ: /content/traffic_density/models/density_svm_DiaChi1.joblib
+[29/08/2026 15:14:43][src.detect][INFO]: Tìm thấy 3287 ảnh test trong /content/traffic_density/test_images/DiaChi1
+[29/08/2026 15:14:43][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_000336_022.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:14:51][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_000336_022.jpg: 3 cửa sổ qua ngưỡng SVM (0.60), còn 2 sau NMS
+[29/08/2026 15:14:51][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:14:51][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0401 -> Bình thường
+[29/08/2026 15:14:51][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:14:51][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:14:51][src.detect][INFO]: [1/3287] frame_20260801_000336_022.jpg: 2 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0401
+[29/08/2026 15:14:51][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_031916_162.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:14:59][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_031916_162.jpg: 10 cửa sổ qua ngưỡng SVM (0.60), còn 6 sau NMS
+[29/08/2026 15:14:59][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:14:59][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0872 -> Bình thường
+[29/08/2026 15:14:59][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:14:59][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:14:59][src.detect][INFO]: [2/3287] frame_20260801_031916_162.jpg: 6 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0872
+[29/08/2026 15:14:59][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_083839_922.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:15:07][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_083839_922.jpg: 56 cửa sổ qua ngưỡng SVM (0.60), còn 37 sau NMS
+[29/08/2026 15:15:07][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:07][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.4126 -> Đông xe
+[29/08/2026 15:15:07][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:07][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:07][src.detect][INFO]: [3/3287] frame_20260801_083839_922.jpg: 37 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4126
+[29/08/2026 15:15:07][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_113848_111.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:15:15][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_113848_111.jpg: 15 cửa sổ qua ngưỡng SVM (0.60), còn 10 sau NMS
+[29/08/2026 15:15:15][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:15][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0811 -> Bình thường
+[29/08/2026 15:15:15][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:15][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:15][src.detect][INFO]: [4/3287] frame_20260801_113848_111.jpg: 10 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0811
+[29/08/2026 15:15:15][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_162900_667.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:15:23][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_162900_667.jpg: 13 cửa sổ qua ngưỡng SVM (0.60), còn 9 sau NMS
+[29/08/2026 15:15:23][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:23][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.1651 -> Bình thường
+[29/08/2026 15:15:23][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:23][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:23][src.detect][INFO]: [5/3287] frame_20260801_162900_667.jpg: 9 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1651
+[29/08/2026 15:15:23][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_193544_394.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:15:31][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260801_193544_394.jpg: 25 cửa sổ qua ngưỡng SVM (0.60), còn 14 sau NMS
+[29/08/2026 15:15:31][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:31][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.1510 -> Bình thường
+[29/08/2026 15:15:31][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:31][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:31][src.detect][INFO]: [6/3287] frame_20260801_193544_394.jpg: 14 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1510
+[29/08/2026 15:15:31][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084115_955.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:15:39][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084115_955.jpg: 62 cửa sổ qua ngưỡng SVM (0.60), còn 43 sau NMS
+[29/08/2026 15:15:39][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:39][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.4331 -> Đông xe
+[29/08/2026 15:15:39][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:39][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:39][src.detect][INFO]: [7/3287] frame_20260808_084115_955.jpg: 43 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4331
+[29/08/2026 15:15:40][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084129_082.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:15:48][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084129_082.jpg: 61 cửa sổ qua ngưỡng SVM (0.60), còn 44 sau NMS
+[29/08/2026 15:15:48][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:48][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.4415 -> Đông xe
+[29/08/2026 15:15:48][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:48][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:48][src.detect][INFO]: [8/3287] frame_20260808_084129_082.jpg: 44 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4415
+[29/08/2026 15:15:48][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084141_961.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:15:56][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084141_961.jpg: 56 cửa sổ qua ngưỡng SVM (0.60), còn 41 sau NMS
+[29/08/2026 15:15:56][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:56][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.4058 -> Đông xe
+[29/08/2026 15:15:56][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:56][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:15:56][src.detect][INFO]: [9/3287] frame_20260808_084141_961.jpg: 41 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4058
+[29/08/2026 15:15:56][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084154_968.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:16:04][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084154_968.jpg: 55 cửa sổ qua ngưỡng SVM (0.60), còn 39 sau NMS
+[29/08/2026 15:16:04][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:04][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3894 -> Đông xe
+[29/08/2026 15:16:04][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:04][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:04][src.detect][INFO]: [10/3287] frame_20260808_084154_968.jpg: 39 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3894
+[29/08/2026 15:16:04][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084207_959.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:16:12][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084207_959.jpg: 40 cửa sổ qua ngưỡng SVM (0.60), còn 32 sau NMS
+[29/08/2026 15:16:12][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:12][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3841 -> Đông xe
+[29/08/2026 15:16:12][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:12][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:12][src.detect][INFO]: [11/3287] frame_20260808_084207_959.jpg: 32 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3841
+[29/08/2026 15:16:12][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084220_960.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:16:20][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084220_960.jpg: 36 cửa sổ qua ngưỡng SVM (0.60), còn 23 sau NMS
+[29/08/2026 15:16:20][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:20][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.2185 -> Bình thường
+[29/08/2026 15:16:20][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:20][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:20][src.detect][INFO]: [12/3287] frame_20260808_084220_960.jpg: 23 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.2185
+[29/08/2026 15:16:20][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084234_025.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:16:28][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084234_025.jpg: 65 cửa sổ qua ngưỡng SVM (0.60), còn 39 sau NMS
+[29/08/2026 15:16:28][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:28][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3031 -> Đông xe
+[29/08/2026 15:16:28][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:28][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:28][src.detect][INFO]: [13/3287] frame_20260808_084234_025.jpg: 39 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3031
+[29/08/2026 15:16:28][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084851_023.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:16:36][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084851_023.jpg: 59 cửa sổ qua ngưỡng SVM (0.60), còn 36 sau NMS
+[29/08/2026 15:16:36][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:36][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3500 -> Đông xe
+[29/08/2026 15:16:36][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:36][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:36][src.detect][INFO]: [14/3287] frame_20260808_084851_023.jpg: 36 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3500
+[29/08/2026 15:16:36][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084904_024.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:16:44][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084904_024.jpg: 63 cửa sổ qua ngưỡng SVM (0.60), còn 42 sau NMS
+[29/08/2026 15:16:44][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:44][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3793 -> Đông xe
+[29/08/2026 15:16:44][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:44][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:44][src.detect][INFO]: [15/3287] frame_20260808_084904_024.jpg: 42 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3793
+[29/08/2026 15:16:44][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084917_044.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:16:52][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084917_044.jpg: 83 cửa sổ qua ngưỡng SVM (0.60), còn 48 sau NMS
+[29/08/2026 15:16:52][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:52][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.4264 -> Đông xe
+[29/08/2026 15:16:52][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:52][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:16:52][src.detect][INFO]: [16/3287] frame_20260808_084917_044.jpg: 48 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.4264
+[29/08/2026 15:16:52][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084930_027.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:17:01][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084930_027.jpg: 84 cửa sổ qua ngưỡng SVM (0.60), còn 51 sau NMS
+[29/08/2026 15:17:01][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:01][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.4475 -> Kẹt xe
+[29/08/2026 15:17:01][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:01][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:01][src.detect][INFO]: [17/3287] frame_20260808_084930_027.jpg: 51 xe, mật độ: Kẹt xe, chỉ số mật độ (occupancy): 0.4475
+[29/08/2026 15:17:01][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084943_033.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:17:09][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084943_033.jpg: 48 cửa sổ qua ngưỡng SVM (0.60), còn 31 sau NMS
+[29/08/2026 15:17:09][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:09][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3642 -> Bình thường
+[29/08/2026 15:17:09][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:09][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:09][src.detect][INFO]: [18/3287] frame_20260808_084943_033.jpg: 31 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.3642
+[29/08/2026 15:17:09][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084956_030.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:17:16][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_084956_030.jpg: 58 cửa sổ qua ngưỡng SVM (0.60), còn 34 sau NMS
+[29/08/2026 15:17:16][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:16][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3529 -> Đông xe
+[29/08/2026 15:17:16][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:16][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:16][src.detect][INFO]: [19/3287] frame_20260808_084956_030.jpg: 34 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3529
+[29/08/2026 15:17:16][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085009_028.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:17:24][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085009_028.jpg: 48 cửa sổ qua ngưỡng SVM (0.60), còn 33 sau NMS
+[29/08/2026 15:17:24][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:24][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3636 -> Đông xe
+[29/08/2026 15:17:24][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:24][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:25][src.detect][INFO]: [20/3287] frame_20260808_085009_028.jpg: 33 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3636
+[29/08/2026 15:17:25][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085022_049.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:17:33][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085022_049.jpg: 27 cửa sổ qua ngưỡng SVM (0.60), còn 16 sau NMS
+[29/08/2026 15:17:33][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:33][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.2330 -> Bình thường
+[29/08/2026 15:17:33][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:33][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:33][src.detect][INFO]: [21/3287] frame_20260808_085022_049.jpg: 16 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.2330
+[29/08/2026 15:17:33][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085035_037.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:17:41][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085035_037.jpg: 38 cửa sổ qua ngưỡng SVM (0.60), còn 26 sau NMS
+[29/08/2026 15:17:41][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:41][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3198 -> Đông xe
+[29/08/2026 15:17:41][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:41][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:41][src.detect][INFO]: [22/3287] frame_20260808_085035_037.jpg: 26 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3198
+[29/08/2026 15:17:41][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085048_039.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:17:49][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085048_039.jpg: 58 cửa sổ qua ngưỡng SVM (0.60), còn 31 sau NMS
+[29/08/2026 15:17:49][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:49][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.3210 -> Đông xe
+[29/08/2026 15:17:49][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:49][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:49][src.detect][INFO]: [23/3287] frame_20260808_085048_039.jpg: 31 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.3210
+[29/08/2026 15:17:49][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085101_034.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:17:57][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085101_034.jpg: 25 cửa sổ qua ngưỡng SVM (0.60), còn 14 sau NMS
+[29/08/2026 15:17:57][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:57][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.2580 -> Bình thường
+[29/08/2026 15:17:57][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:57][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:17:57][src.detect][INFO]: [24/3287] frame_20260808_085101_034.jpg: 14 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.2580
+[29/08/2026 15:17:57][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085114_035.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:18:05][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260808_085114_035.jpg: 37 cửa sổ qua ngưỡng SVM (0.60), còn 24 sau NMS
+[29/08/2026 15:18:05][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:05][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.2769 -> Đông xe
+[29/08/2026 15:18:05][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:05][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:05][src.detect][INFO]: [25/3287] frame_20260808_085114_035.jpg: 24 xe, mật độ: Đông xe, chỉ số mật độ (occupancy): 0.2769
+[29/08/2026 15:18:05][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000004_582.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:18:13][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000004_582.jpg: 11 cửa sổ qua ngưỡng SVM (0.60), còn 7 sau NMS
+[29/08/2026 15:18:13][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:13][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0611 -> Bình thường
+[29/08/2026 15:18:13][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:13][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:13][src.detect][INFO]: [26/3287] frame_20260810_000004_582.jpg: 7 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0611
+[29/08/2026 15:18:13][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000017_589.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:18:21][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000017_589.jpg: 3 cửa sổ qua ngưỡng SVM (0.60), còn 3 sau NMS
+[29/08/2026 15:18:21][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:21][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0149 -> Bình thường
+[29/08/2026 15:18:21][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:21][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:21][src.detect][INFO]: [27/3287] frame_20260810_000017_589.jpg: 3 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0149
+[29/08/2026 15:18:21][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000030_586.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:18:29][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000030_586.jpg: 3 cửa sổ qua ngưỡng SVM (0.60), còn 3 sau NMS
+[29/08/2026 15:18:29][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:29][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0431 -> Bình thường
+[29/08/2026 15:18:29][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:29][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:29][src.detect][INFO]: [28/3287] frame_20260810_000030_586.jpg: 3 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0431
+[29/08/2026 15:18:29][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000043_612.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:18:37][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000043_612.jpg: 10 cửa sổ qua ngưỡng SVM (0.60), còn 6 sau NMS
+[29/08/2026 15:18:37][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:37][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0838 -> Bình thường
+[29/08/2026 15:18:37][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:37][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:37][src.detect][INFO]: [29/3287] frame_20260810_000043_612.jpg: 6 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0838
+[29/08/2026 15:18:37][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000056_588.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:18:45][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000056_588.jpg: 9 cửa sổ qua ngưỡng SVM (0.60), còn 6 sau NMS
+[29/08/2026 15:18:45][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:45][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0813 -> Bình thường
+[29/08/2026 15:18:45][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:45][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:45][src.detect][INFO]: [30/3287] frame_20260810_000056_588.jpg: 6 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0813
+[29/08/2026 15:18:45][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000109_591.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:18:54][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000109_591.jpg: 11 cửa sổ qua ngưỡng SVM (0.60), còn 10 sau NMS
+[29/08/2026 15:18:54][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:54][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0736 -> Bình thường
+[29/08/2026 15:18:54][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:54][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:18:54][src.detect][INFO]: [31/3287] frame_20260810_000109_591.jpg: 10 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0736
+[29/08/2026 15:18:54][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000122_593.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:19:02][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000122_593.jpg: 6 cửa sổ qua ngưỡng SVM (0.60), còn 4 sau NMS
+[29/08/2026 15:19:02][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:02][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0417 -> Bình thường
+[29/08/2026 15:19:02][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:02][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:02][src.detect][INFO]: [32/3287] frame_20260810_000122_593.jpg: 4 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0417
+[29/08/2026 15:19:02][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000135_594.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:19:10][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000135_594.jpg: 7 cửa sổ qua ngưỡng SVM (0.60), còn 4 sau NMS
+[29/08/2026 15:19:10][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:10][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0779 -> Bình thường
+[29/08/2026 15:19:10][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:10][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:10][src.detect][INFO]: [33/3287] frame_20260810_000135_594.jpg: 4 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0779
+[29/08/2026 15:19:10][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000148_595.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:19:18][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000148_595.jpg: 1 cửa sổ qua ngưỡng SVM (0.60), còn 1 sau NMS
+[29/08/2026 15:19:18][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:18][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0194 -> Bình thường
+[29/08/2026 15:19:18][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:18][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:18][src.detect][INFO]: [34/3287] frame_20260810_000148_595.jpg: 1 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0194
+[29/08/2026 15:19:18][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000201_593.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:19:26][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000201_593.jpg: 2 cửa sổ qua ngưỡng SVM (0.60), còn 2 sau NMS
+[29/08/2026 15:19:26][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:26][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0080 -> Bình thường
+[29/08/2026 15:19:26][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:26][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:26][src.detect][INFO]: [35/3287] frame_20260810_000201_593.jpg: 2 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0080
+[29/08/2026 15:19:26][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000214_591.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:19:34][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000214_591.jpg: 5 cửa sổ qua ngưỡng SVM (0.60), còn 4 sau NMS
+[29/08/2026 15:19:34][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:34][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0213 -> Bình thường
+[29/08/2026 15:19:34][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:34][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:34][src.detect][INFO]: [36/3287] frame_20260810_000214_591.jpg: 4 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0213
+[29/08/2026 15:19:34][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000227_597.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:19:42][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000227_597.jpg: 13 cửa sổ qua ngưỡng SVM (0.60), còn 10 sau NMS
+[29/08/2026 15:19:42][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:42][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.2459 -> Bình thường
+[29/08/2026 15:19:42][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:42][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:42][src.detect][INFO]: [37/3287] frame_20260810_000227_597.jpg: 10 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.2459
+[29/08/2026 15:19:42][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000240_606.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:19:50][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000240_606.jpg: 11 cửa sổ qua ngưỡng SVM (0.60), còn 10 sau NMS
+[29/08/2026 15:19:50][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:50][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.1695 -> Bình thường
+[29/08/2026 15:19:50][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:50][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:50][src.detect][INFO]: [38/3287] frame_20260810_000240_606.jpg: 10 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1695
+[29/08/2026 15:19:50][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000253_838.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:19:58][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000253_838.jpg: 6 cửa sổ qua ngưỡng SVM (0.60), còn 4 sau NMS
+[29/08/2026 15:19:58][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:58][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.1265 -> Bình thường
+[29/08/2026 15:19:58][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:58][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:19:58][src.detect][INFO]: [39/3287] frame_20260810_000253_838.jpg: 4 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1265
+[29/08/2026 15:19:58][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000306_605.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:20:06][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000306_605.jpg: 12 cửa sổ qua ngưỡng SVM (0.60), còn 9 sau NMS
+[29/08/2026 15:20:06][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:06][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.1962 -> Bình thường
+[29/08/2026 15:20:06][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:06][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:06][src.detect][INFO]: [40/3287] frame_20260810_000306_605.jpg: 9 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1962
+[29/08/2026 15:20:06][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000319_647.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:20:14][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000319_647.jpg: 7 cửa sổ qua ngưỡng SVM (0.60), còn 6 sau NMS
+[29/08/2026 15:20:14][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:14][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.1926 -> Bình thường
+[29/08/2026 15:20:14][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:14][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:14][src.detect][INFO]: [41/3287] frame_20260810_000319_647.jpg: 6 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1926
+[29/08/2026 15:20:14][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000332_617.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:20:22][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000332_617.jpg: 4 cửa sổ qua ngưỡng SVM (0.60), còn 3 sau NMS
+[29/08/2026 15:20:22][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:22][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0385 -> Bình thường
+[29/08/2026 15:20:22][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:22][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:22][src.detect][INFO]: [42/3287] frame_20260810_000332_617.jpg: 3 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0385
+[29/08/2026 15:20:22][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000345_603.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:20:30][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000345_603.jpg: 1 cửa sổ qua ngưỡng SVM (0.60), còn 1 sau NMS
+[29/08/2026 15:20:30][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:30][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0031 -> Bình thường
+[29/08/2026 15:20:30][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:30][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:30][src.detect][INFO]: [43/3287] frame_20260810_000345_603.jpg: 1 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0031
+[29/08/2026 15:20:30][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000358_610.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:20:38][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000358_610.jpg: 6 cửa sổ qua ngưỡng SVM (0.60), còn 4 sau NMS
+[29/08/2026 15:20:38][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:38][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.1073 -> Bình thường
+[29/08/2026 15:20:38][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:38][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:38][src.detect][INFO]: [44/3287] frame_20260810_000358_610.jpg: 4 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.1073
+[29/08/2026 15:20:38][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000411_608.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:20:46][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000411_608.jpg: 7 cửa sổ qua ngưỡng SVM (0.60), còn 5 sau NMS
+[29/08/2026 15:20:46][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:46][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0579 -> Bình thường
+[29/08/2026 15:20:46][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:46][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:46][src.detect][INFO]: [45/3287] frame_20260810_000411_608.jpg: 5 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0579
+[29/08/2026 15:20:46][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000424_610.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:20:55][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000424_610.jpg: 3 cửa sổ qua ngưỡng SVM (0.60), còn 3 sau NMS
+[29/08/2026 15:20:55][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:55][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0097 -> Bình thường
+[29/08/2026 15:20:55][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:55][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:20:55][src.detect][INFO]: [46/3287] frame_20260810_000424_610.jpg: 3 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0097
+[29/08/2026 15:20:55][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000437_613.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:21:03][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000437_613.jpg: 6 cửa sổ qua ngưỡng SVM (0.60), còn 3 sau NMS
+[29/08/2026 15:21:03][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:21:03][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0149 -> Bình thường
+[29/08/2026 15:21:03][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:21:03][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:21:03][src.detect][INFO]: [47/3287] frame_20260810_000437_613.jpg: 3 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0149
+[29/08/2026 15:21:03][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000450_616.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
+[29/08/2026 15:21:11][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000450_616.jpg: 8 cửa sổ qua ngưỡng SVM (0.60), còn 6 sau NMS
+[29/08/2026 15:21:11][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:21:11][src.density_features][DEBUG]: classify_mask: occupancy_ratio=0.0650 -> Bình thường
+[29/08/2026 15:21:11][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:21:11][src.detect][WARNING]: Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.
+[29/08/2026 15:21:11][src.detect][INFO]: [48/3287] frame_20260810_000450_616.jpg: 6 xe, mật độ: Bình thường, chỉ số mật độ (occupancy): 0.0650
+[29/08/2026 15:21:11][src.detect][DEBUG]: /content/traffic_density/test_images/DiaChi1/frame_20260810_000503_613.jpg: sinh 1297 cửa sổ sliding-window (đã lọc theo ROI)
