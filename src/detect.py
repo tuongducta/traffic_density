@@ -16,6 +16,9 @@ Chạy:
 import argparse
 import csv
 import logging
+import os
+import shutil
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 import cv2
@@ -41,6 +44,7 @@ from src.config import (
     detect_output_dir,
     model_path,
     test_images_dir,
+    test_images_processed_dir,
 )
 from src.density_features import build_occupancy_mask, classify_mask, occupancy_ratio
 from src.geometry import non_max_suppression
@@ -234,7 +238,59 @@ def draw_density_mask(mask: np.ndarray, density_label: str):
     return _draw_label_lines(out, [density_label])
 
 
-def run(location: str):
+# ---- Biến toàn cục riêng của mỗi worker process (multiprocessing --workers).
+# Được set 1 LẦN/process trong _init_worker (load model 1 lần, không phải mỗi
+# frame) rồi tái sử dụng cho mọi frame process đó xử lý. ----
+_worker_bundle: dict | None = None
+_worker_density_bundle: dict | None = None
+_worker_roi: dict | None = None
+_worker_out_dir: Path | None = None
+_worker_mask_dir: Path | None = None
+_worker_density_photo_dir: Path | None = None
+_worker_processed_dir: Path | None = None
+
+
+def _init_worker(location: str, processed_dir: Path | None) -> None:
+    global _worker_bundle, _worker_density_bundle, _worker_roi
+    global _worker_out_dir, _worker_mask_dir, _worker_density_photo_dir, _worker_processed_dir
+    _worker_bundle = load_bundle(location)
+    _worker_density_bundle = load_density_bundle(location)
+    _worker_roi = load_roi(location)
+    _worker_out_dir = detect_output_dir(location)
+    _worker_mask_dir = density_mask_output_dir(location)
+    _worker_density_photo_dir = detect_density_output_dir(location)
+    _worker_processed_dir = processed_dir
+
+
+def _detect_one_frame(frame_path_str: str) -> tuple[str, int, str, float]:
+    """Chạy trong worker process: xử lý 1 frame độc lập (không chia sẻ state với
+    frame khác) nên chạy song song an toàn — dùng các biến _worker_* đã load sẵn
+    trong _init_worker thay vì load lại model mỗi frame."""
+    frame_path = Path(frame_path_str)
+    img = cv2.imread(str(frame_path))
+    detections = detect_image(str(frame_path), _worker_bundle, _worker_roi)
+    annotated = draw_detections(img, detections, _worker_roi)
+    cv2.imwrite(str(_worker_out_dir / frame_path.name), annotated)
+
+    mask = build_occupancy_mask(img.shape[:2], [box for box, _ in detections])
+    ratio = occupancy_ratio(mask, _worker_roi)
+    if _worker_density_bundle is not None:
+        _, density_label = classify_mask(mask, _worker_density_bundle, _worker_roi)
+    else:
+        density_label = NO_DENSITY_MODEL_LABEL
+    # PNG (không mất dữ liệu) để mask giữ đúng 2 màu đen/trắng, JPEG sẽ làm
+    # nhoè viền do nén có mất mát.
+    cv2.imwrite(str(_worker_mask_dir / f"{frame_path.stem}.png"), draw_density_mask(mask, density_label))
+    cv2.imwrite(
+        str(_worker_density_photo_dir / frame_path.name),
+        draw_detections_with_density(img, detections, density_label, _worker_roi),
+    )
+    if _worker_processed_dir is not None:
+        shutil.move(str(frame_path), str(_worker_processed_dir / frame_path.name))
+    return frame_path.name, len(detections), density_label, ratio
+
+
+def run(location: str, workers: int = 1, move_processed: bool = False):
     setup_logger("detect", location)
     logger.info("Bắt đầu detect cho location '%s'", location)
 
@@ -267,36 +323,81 @@ def run(location: str):
     density_photo_dir = detect_density_output_dir(location)
     density_photo_dir.mkdir(parents=True, exist_ok=True)
 
+    processed_dir = None
+    if move_processed:
+        processed_dir = test_images_processed_dir(location)
+        processed_dir.mkdir(parents=True, exist_ok=True)
+        logger.info(
+            "Ảnh input sẽ được CHUYỂN sang %s sau khi detect xong (chạy lại sẽ không quét trùng)",
+            processed_dir,
+        )
+
     summary_path = DETECT_OUTPUT_DIR / f"{location}_summary.csv"
-    with open(summary_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["frame", "n_detected", "density_label", "occupancy_ratio"])
 
-        for i, frame_path in enumerate(frames):
-            img = cv2.imread(str(frame_path))
-            detections = detect_image(str(frame_path), bundle, roi)
-            annotated = draw_detections(img, detections, roi)
-            cv2.imwrite(str(out_dir / frame_path.name), annotated)
+    # workers <= 1: giữ nguyên vòng lặp tuần tự cũ (dễ debug, log chi tiết từng bước).
+    # workers > 1 (hoặc <= 0 = dùng hết os.cpu_count()): mỗi frame độc lập với frame
+    # khác nên xử lý song song bằng process pool là an toàn — bottleneck của detect.py
+    # là trích đặc trưng HOG cho từng cửa sổ trượt (vòng lặp Python thuần trên CPU),
+    # không phải phần PCA/SVM nên GPU (--gpu/cuML) gần như không giúp được bước này;
+    # chạy nhiều process mới thực sự tận dụng được nhiều CPU core của máy Colab.
+    if workers <= 1:
+        with open(summary_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["frame", "n_detected", "density_label", "occupancy_ratio"])
 
-            mask = build_occupancy_mask(img.shape[:2], [box for box, _ in detections])
-            ratio = occupancy_ratio(mask, roi)
-            if density_bundle is not None:
-                _, density_label = classify_mask(mask, density_bundle, roi)
-            else:
-                density_label = NO_DENSITY_MODEL_LABEL
-            # PNG (không mất dữ liệu) để mask giữ đúng 2 màu đen/trắng, JPEG sẽ làm
-            # nhoè viền do nén có mất mát.
-            cv2.imwrite(str(mask_dir / f"{frame_path.stem}.png"), draw_density_mask(mask, density_label))
-            cv2.imwrite(
-                str(density_photo_dir / frame_path.name),
-                draw_detections_with_density(img, detections, density_label, roi),
-            )
+            for i, frame_path in enumerate(frames):
+                img = cv2.imread(str(frame_path))
+                detections = detect_image(str(frame_path), bundle, roi)
+                annotated = draw_detections(img, detections, roi)
+                cv2.imwrite(str(out_dir / frame_path.name), annotated)
 
-            writer.writerow([frame_path.name, len(detections), density_label, f"{ratio:.4f}"])
-            logger.info(
-                "[%d/%d] %s: %d xe, mật độ: %s, chỉ số mật độ (occupancy): %.4f",
-                i + 1, len(frames), frame_path.name, len(detections), density_label, ratio,
-            )
+                mask = build_occupancy_mask(img.shape[:2], [box for box, _ in detections])
+                ratio = occupancy_ratio(mask, roi)
+                if density_bundle is not None:
+                    _, density_label = classify_mask(mask, density_bundle, roi)
+                else:
+                    density_label = NO_DENSITY_MODEL_LABEL
+                cv2.imwrite(str(mask_dir / f"{frame_path.stem}.png"), draw_density_mask(mask, density_label))
+                cv2.imwrite(
+                    str(density_photo_dir / frame_path.name),
+                    draw_detections_with_density(img, detections, density_label, roi),
+                )
+
+                if processed_dir is not None:
+                    shutil.move(str(frame_path), str(processed_dir / frame_path.name))
+
+                writer.writerow([frame_path.name, len(detections), density_label, f"{ratio:.4f}"])
+                logger.info(
+                    "[%d/%d] %s: %d xe, mật độ: %s, chỉ số mật độ (occupancy): %.4f",
+                    i + 1, len(frames), frame_path.name, len(detections), density_label, ratio,
+                )
+    else:
+        workers = os.cpu_count() or 1 if workers <= 0 else workers
+        logger.info("Chạy song song %d process (mỗi process xử lý riêng từng frame)", workers)
+        results: list[tuple[str, int, str, float] | None] = [None] * len(frames)
+        with ProcessPoolExecutor(
+            max_workers=workers, initializer=_init_worker, initargs=(location, processed_dir)
+        ) as executor:
+            future_to_index = {
+                executor.submit(_detect_one_frame, str(frame_path)): i
+                for i, frame_path in enumerate(frames)
+            }
+            done = 0
+            for future in as_completed(future_to_index):
+                i = future_to_index[future]
+                results[i] = future.result()
+                done += 1
+                name, n_detected, density_label, ratio = results[i]
+                logger.info(
+                    "[%d/%d] %s: %d xe, mật độ: %s, chỉ số mật độ (occupancy): %.4f",
+                    done, len(frames), name, n_detected, density_label, ratio,
+                )
+
+        with open(summary_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["frame", "n_detected", "density_label", "occupancy_ratio"])
+            for name, n_detected, density_label, ratio in results:
+                writer.writerow([name, n_detected, density_label, f"{ratio:.4f}"])
 
     logger.info("Đã lưu ảnh minh hoạ vào %s", out_dir)
     logger.info("Đã lưu ảnh mask mật độ vào %s", mask_dir)
@@ -307,8 +408,26 @@ def run(location: str):
 def main():
     parser = argparse.ArgumentParser(description="Quét sliding-window để test model trên ảnh chưa train.")
     parser.add_argument("--location", default="DiaChi1")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help=(
+            "Số process chạy song song, mỗi process xử lý riêng từng frame "
+            "(mặc định 1 = chạy tuần tự như cũ). <= 0 = dùng toàn bộ os.cpu_count()."
+        ),
+    )
+    parser.add_argument(
+        "--move-processed",
+        action="store_true",
+        help=(
+            "Sau khi detect xong 1 ảnh, CHUYỂN ảnh gốc từ test_images/<location>/ sang "
+            "test_images/<location>_processed/ để chạy lại lệnh này không quét trùng ảnh "
+            "đã xử lý. Mặc định tắt (giữ nguyên ảnh gốc)."
+        ),
+    )
     args = parser.parse_args()
-    run(args.location)
+    run(args.location, args.workers, args.move_processed)
 
 
 if __name__ == "__main__":

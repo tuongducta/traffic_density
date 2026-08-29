@@ -40,6 +40,12 @@ def test_images_dir(location: str = DEFAULT_LOCATION) -> Path:
     return TEST_IMAGES_DIR / location
 
 
+def test_images_processed_dir(location: str = DEFAULT_LOCATION) -> Path:
+    # Ảnh input đã detect xong được chuyển vào đây (xem detect.py --move-processed)
+    # để chạy lại detect.py không bị quét trùng ảnh đã xử lý.
+    return TEST_IMAGES_DIR / f"{location}_processed"
+
+
 def detect_output_dir(location: str = DEFAULT_LOCATION) -> Path:
     return DETECT_OUTPUT_DIR / location
 
