@@ -1,6 +1,14 @@
 # Mật độ phương tiện giao thông
 
-## Hình minh họa sau khi đã test, tỷ lệ trúng còn ít vì chưa có nhiều frame
+## Hình minh hoạ sau khi test (cập nhật 2026-08-27)
+
+Model xe/nền: accuracy 0.955 (1656 frame, ~80.000 patch). Model mật độ:
+accuracy 0.795, f1-macro 0.782 (1661 frame: 808 Bình thường / 524 Đông xe /
+329 Kẹt xe). Vẫn còn 1 điểm yếu đã biết: false-positive trên vệt phản chiếu
+ánh đèn xe ban đêm (xem ảnh dưới, cụm box quanh vùng sáng) — nguyên nhân và
+hướng khắc phục (patch nền khoanh tay / sample_weight) đã tìm hiểu nhưng
+chưa áp dụng triệt để vì số lượng ví dụ hiện có còn quá ít so với toàn bộ
+dataset để tạo khác biệt.
 
 Kết quả chạy `python detect.py --location DiaChi1` trên ảnh test đầu tiên
 (`frame_20260801_031601_132.jpg`):
@@ -138,8 +146,11 @@ src/
                               image_browser.py, features.py,
                               density_features.py, detect.py.
   logger.py                   setup_logger(name, location): cấu hình ROOT
-                              logger, ghi ra outputs/logs/<name>_<location>.
-                              log.txt + console, format "[dd/mm/YYYY HH:MM:SS]
+                              logger, ghi ra 1 file DUY NHẤT dùng chung cho
+                              MỌI script — outputs/logs/app.log.txt (mở append,
+                              chạy script nào cũng chỉ nối thêm log vào cuối
+                              file, không tách riêng theo tên script/location
+                              nữa) + console, format "[dd/mm/YYYY HH:MM:SS]
                               [name][LEVEL]: message". FILE ghi mức DEBUG (đầy
                               đủ, kể cả log chi tiết trong từng hàm con — dễ
                               trace), CONSOLE chỉ hiện mức INFO (gọn, không
@@ -150,11 +161,13 @@ src/
                               động ghi chung vào file/console này (nhờ cơ chế
                               propagate của logging) — %(name)s trong log hiện
                               đúng tên module (vd "src.features") nên biết
-                              ngay dòng log xuất phát từ đâu. Mỗi CLI script
+                              ngay dòng log xuất phát từ script/hàm nào dù tất
+                              cả cùng nằm trong 1 file. Mỗi CLI script
                               (detect.py, train_svm.py, train_density.py,
                               import_dataset.py, clean_outputs.py) gọi
                               setup_logger("<tên script>", location) 1 lần ở
-                              đầu hàm chính.
+                              đầu hàm chính (tham số chỉ còn ảnh hưởng tên
+                              logger trả về, không ảnh hưởng tên file nữa).
   features.py                đọc vehicle_boxes/label_xe.csv (chỉ lấy frame
                               đã Xác nhận), cắt patch xe từ mỗi box (label=1),
                               TỰ SINH patch nền ngẫu nhiên không đè lên box xe
@@ -235,14 +248,17 @@ src/
                               Lưu bảng tổng hợp (frame, n_detected,
                               density_label) vào
                               outputs/detect_test/<location>_summary.csv. Ghi
-                              log ra outputs/logs/detect_<location>.log.txt
-                              (đồng thời in console) — format
-                              "[dd/mm/YYYY HH:MM:SS][detect][LEVEL]: message".
+                              log ra outputs/logs/app.log.txt (file DÙNG CHUNG
+                              cho mọi script, đồng thời in console) — format
+                              "[dd/mm/YYYY HH:MM:SS][src.detect][LEVEL]: message".
   clean_outputs.py             class DetectOutputCleaner: xoá toàn bộ output
                               detect.py sinh ra cho 1 location (2 loại ảnh, ảnh
-                              gộp, bảng tổng hợp, log) chỉ bằng 1 lệnh — khỏi
-                              phải tự vào từng thư mục outputs/ xoá tay. Chạy
-                              lại nhiều lần không lỗi (bỏ qua mục đã xoá).
+                              gộp, bảng tổng hợp) chỉ bằng 1 lệnh — khỏi phải tự
+                              vào từng thư mục outputs/ xoá tay. KHÔNG đụng tới
+                              outputs/logs/app.log.txt (file log dùng chung cho
+                              mọi script, xoá ở đây sẽ mất lịch sử log của cả
+                              train_svm/train_density/import_dataset). Chạy lại
+                              nhiều lần không lỗi (bỏ qua mục đã xoá).
 
 outputs/
   detect_test/<location>/     ảnh test đã vẽ box xe phát hiện được (từ detect.py).
@@ -252,12 +268,13 @@ outputs/
                               detect.py.
   detect_density/<location>/  ảnh gốc + box xe + dòng chữ mật độ gộp chung 1
                               ảnh — từ detect.py.
-  logs/                       file log .txt của từng script CLI, xem
-                              src/logger.py — detect_<location>.log.txt,
-                              train_svm_<location>.log.txt,
-                              train_density_<location>.log.txt,
-                              import_dataset_<location>.log.txt,
-                              clean_outputs_<location>.log.txt.
+  logs/                       app.log.txt — 1 file DUY NHẤT dùng chung cho MỌI
+                              script CLI (detect.py, train_svm.py,
+                              train_density.py, import_dataset.py,
+                              clean_outputs.py), xem src/logger.py. Mỗi lần
+                              chạy script chỉ nối thêm log vào cuối file, phân
+                              biệt nguồn gốc dòng log bằng %(name)s (vd
+                              "src.detect", "src.train_svm").
 
 image_browser.py, detect.py,
 train_svm.py, train_density.py,
@@ -285,6 +302,14 @@ xe, khoanh thêm **vùng loại trừ** (nút "Vẽ vùng loại trừ" — vẽ
 thể vẽ nhiều vùng cho từng vạch/mũi tên riêng biệt). Chỉ cần vẽ 1 lần cho cả
 location, áp dụng cho mọi frame — giúp train + detect không bị nhiễu bởi vỉa
 hè/biển hiệu/nhà cửa ngoài ROI lẫn vạch kẻ/mũi tên bên trong ROI.
+
+Nếu thấy `detect.py` nhận nhầm 1 vùng cụ thể nào đó thành xe (vd vệt phản
+chiếu ánh đèn dưới xe ban đêm) mà không phải do vạch kẻ/mũi tên cố định (nên
+không dùng "vùng loại trừ" được), dùng nút **"Vẽ patch nền"** (màu cyan) —
+kéo chuột khoanh đúng vùng đó trên (các) frame liên quan, đánh dấu label=0
+chủ động. Lưu ý: cần khoanh **nhiều ví dụ** (thử nghiệm với 16 patch/11 frame
+cho thấy chưa đủ để thay đổi kết quả — số lượng nhỏ bị pha loãng giữa hàng
+chục nghìn patch nền tự sinh khác) mới có tác dụng rõ rệt.
 
 ### 2. Nhập nhãn từ file DataSet export ngoài (tuỳ chọn)
 
@@ -327,7 +352,7 @@ mật độ (nếu đã train ở bước 4) vào `outputs/density_masks/DiaChi1
 gộp (box xe + chữ mật độ trên cùng 1 ảnh) vào `outputs/detect_density/DiaChi1/`.
 Bảng tổng hợp `outputs/detect_test/DiaChi1_summary.csv` có thêm cột
 `occupancy_ratio` (chỉ số mật độ dạng số 0..1, không chỉ nhãn phân loại). Log
-ghi ra `outputs/logs/detect_DiaChi1.log.txt`.
+ghi vào `outputs/logs/app.log.txt` (dùng chung cho mọi script CLI).
 
 ### 6. Dọn output test cũ trước khi test lại (tuỳ chọn)
 

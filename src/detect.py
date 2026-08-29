@@ -162,7 +162,7 @@ def draw_detections_with_density(img, detections: list[tuple[tuple, float]], den
     """Giống draw_detections nhưng thêm dòng chữ mật độ — ảnh gốc + box xe + nhãn
     mật độ trên cùng 1 ảnh (khác với draw_density_mask vẽ trên mask đen/trắng)."""
     out = _draw_boxes(img, detections, roi)
-    return _draw_label_lines(out, [f"Xe phát hiện: {len(detections)}", f"Mật độ: {density_label}"])
+    return _draw_label_lines(out, [f"Mật độ: {density_label}"])
 
 
 def draw_density_mask(mask: np.ndarray, density_label: str):

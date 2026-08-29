@@ -150,9 +150,15 @@ def build_dataset(location: str):
 
     features, labels, meta = [], [], []
     processed_frames = set()
+    n_missing_image = 0
     for frame_name, group in df.groupby("frame"):
         processed_frames.add(frame_name)
-        gray = _to_gray(images_dir(location) / frame_name)
+        img_path = images_dir(location) / frame_name
+        if not img_path.exists():
+            n_missing_image += 1
+            logger.warning("%s: thiếu ảnh gốc %s — bỏ qua frame này.", frame_name, img_path)
+            continue
+        gray = _to_gray(img_path)
         img_h, img_w = gray.shape
         pos_boxes = list(group[["x", "y", "w", "h"]].itertuples(index=False, name=None))
 
@@ -189,8 +195,19 @@ def build_dataset(location: str):
     # Frame chỉ có patch nền khoanh tay, chưa có box xe nào (không thuộc df ở trên)
     # — vẫn phải đưa vào, không thì dữ liệu đã khoanh sẽ bị bỏ sót âm thầm.
     for frame_name in set(hard_neg) - processed_frames:
-        gray = _to_gray(images_dir(location) / frame_name)
+        img_path = images_dir(location) / frame_name
+        if not img_path.exists():
+            n_missing_image += 1
+            logger.warning("%s: thiếu ảnh gốc %s — bỏ qua frame này.", frame_name, img_path)
+            continue
+        gray = _to_gray(img_path)
         _add_hard_neg(frame_name, gray)
+
+    if n_missing_image:
+        logger.warning(
+            "%d frame bị bỏ qua vì thiếu ảnh gốc trong %s — dữ liệu train nhỏ hơn dự kiến.",
+            n_missing_image, images_dir(location),
+        )
 
     if n_out_of_roi:
         logger.warning(
