@@ -2,6 +2,16 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
+# Pillow dùng font Unicode để vẽ nhãn tiếng Việt lên ảnh detect. Ưu tiên font
+# đặt trong project nếu sau này cần đóng gói, rồi mới dùng font hệ thống phổ biến
+# trên Google Colab/Linux và macOS.
+LABEL_FONT_CANDIDATES = (
+    PROJECT_ROOT / "assets" / "fonts" / "DejaVuSans.ttf",
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+    Path("/System/Library/Fonts/Supplemental/Arial Unicode.ttf"),
+    Path("/System/Library/Fonts/Supplemental/Arial.ttf"),
+)
+
 DATA_IMAGES_DIR = PROJECT_ROOT / "DataImages"
 TEST_IMAGES_DIR = PROJECT_ROOT / "test_images"
 DATA_DIR = PROJECT_ROOT / "data"

@@ -20,11 +20,13 @@ import logging
 import cv2
 import joblib
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from skimage.feature import hog
 
 from src.config import (
     DETECT_OUTPUT_DIR,
     HOG_PARAMS,
+    LABEL_FONT_CANDIDATES,
     NMS_CENTER_DISTANCE_RATIO,
     NMS_IOM_THRESHOLD,
     NMS_IOU_THRESHOLD,
@@ -49,13 +51,20 @@ ROI_COLOR = (0, 200, 0)  # xanh lá — viền vùng ROI (include)
 ROI_EXCLUDE_COLOR = (0, 140, 255)  # cam — viền vùng loại trừ (vạch kẻ đường, mũi tên...)
 LABEL_TEXT_COLOR = (255, 0, 0)  # xanh dương (BGR)
 LABEL_BG_COLOR = (255, 255, 255)  # nền trắng
-LABEL_FONT = cv2.FONT_HERSHEY_SIMPLEX
-LABEL_FONT_SCALE = 0.5
-LABEL_THICKNESS = 1
+LABEL_FONT_SIZE = 16
 LABEL_MARGIN = 5
 NO_DENSITY_MODEL_LABEL = "chưa có model mật độ"
 
 logger = logging.getLogger(__name__)
+
+
+def _load_label_font() -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    """Load font Unicode có sẵn trên project, Colab/Linux hoặc macOS."""
+    for path in LABEL_FONT_CANDIDATES:
+        if path.is_file():
+            return ImageFont.truetype(str(path), LABEL_FONT_SIZE)
+    logger.warning("Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.")
+    return ImageFont.load_default()
 
 
 def load_bundle(location: str) -> dict:
@@ -174,15 +183,23 @@ def _draw_boxes(img, detections: list[tuple[tuple, float]], roi=None):
 
 def _draw_label_lines(img, lines: list[str]):
     """Vẽ từng dòng chữ (nền trắng, chữ xanh dương) neo góc trên PHẢI ảnh, tránh đè
-    lên timestamp gốc của camera (thường nằm góc trên trái)."""
-    img_h, img_w = img.shape[:2]
+    lên timestamp gốc của camera (thường nằm góc trên trái). Pillow được dùng thay
+    cho cv2.putText vì font Hershey của OpenCV không hỗ trợ dấu tiếng Việt."""
+    _, img_w = img.shape[:2]
+    pil_image = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    draw = ImageDraw.Draw(pil_image)
+    font = _load_label_font()
+    text_color = tuple(reversed(LABEL_TEXT_COLOR))
+    bg_color = tuple(reversed(LABEL_BG_COLOR))
     y = LABEL_MARGIN
     for text in lines:
-        (tw, th), baseline = cv2.getTextSize(text, LABEL_FONT, LABEL_FONT_SCALE, LABEL_THICKNESS)
+        left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+        tw, th = right - left, bottom - top
         x = img_w - LABEL_MARGIN - tw
-        cv2.rectangle(img, (x - 2, y), (x + tw + 2, y + th + baseline + 2), LABEL_BG_COLOR, -1)
-        cv2.putText(img, text, (x, y + th), LABEL_FONT, LABEL_FONT_SCALE, LABEL_TEXT_COLOR, LABEL_THICKNESS, cv2.LINE_AA)
-        y += th + baseline + 2 + 4
+        draw.rectangle((x - 2, y, x + tw + 2, y + th + 2), fill=bg_color)
+        draw.text((x - left, y - top), text, font=font, fill=text_color)
+        y += th + 6
+    img[:] = cv2.cvtColor(np.asarray(pil_image), cv2.COLOR_RGB2BGR)
     return img
 
 
