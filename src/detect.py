@@ -16,6 +16,7 @@ Chạy:
 import argparse
 import csv
 import logging
+from pathlib import Path
 
 import cv2
 import joblib
@@ -59,10 +60,23 @@ logger = logging.getLogger(__name__)
 
 
 def _load_label_font() -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    """Load font Unicode có sẵn trên project, Colab/Linux hoặc macOS."""
+    """Load font Unicode từ project, hệ điều hành hoặc bundle của matplotlib."""
     for path in LABEL_FONT_CANDIDATES:
         if path.is_file():
             return ImageFont.truetype(str(path), LABEL_FONT_SIZE)
+
+    # Matplotlib là dependency sẵn có của project và đóng gói kèm DejaVu Sans,
+    # nên đây là fallback ổn định cho các runtime Colab tối giản không cài font
+    # hệ thống tại /usr/share/fonts.
+    try:
+        import matplotlib
+
+        path = matplotlib.get_data_path() / Path("fonts/ttf/DejaVuSans.ttf")
+        if path.is_file():
+            return ImageFont.truetype(str(path), LABEL_FONT_SIZE)
+    except (ImportError, OSError):
+        pass
+
     logger.warning("Không tìm thấy font Unicode; nhãn tiếng Việt có thể hiển thị sai.")
     return ImageFont.load_default()
 
