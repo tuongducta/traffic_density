@@ -102,21 +102,37 @@ def build_dataset(location: str):
     roi = load_roi(location)
 
     features, y, frames = [], [], []
+    n_missing_image = 0
     for frame, label_id in labels.items():
+        img_path = images_dir(location) / frame
+        if not img_path.exists():
+            n_missing_image += 1
+            logger.warning("%s: thiếu ảnh gốc %s — bỏ qua frame này.", frame, img_path)
+            continue
         frame_boxes = list(
             boxes_df.loc[boxes_df["frame"] == frame, ["x", "y", "w", "h"]].itertuples(
                 index=False, name=None
             )
         )
-        img = cv2.imread(str(images_dir(location) / frame))
+        img = cv2.imread(str(img_path))
         if img is None:
-            raise FileNotFoundError(f"Không đọc được ảnh: {images_dir(location) / frame}")
+            n_missing_image += 1
+            logger.warning("%s: không đọc được ảnh %s (file lỗi) — bỏ qua frame này.", frame, img_path)
+            continue
         mask = build_occupancy_mask(img.shape[:2], frame_boxes)
         feat = mask_features(mask, roi)
         logger.debug("%s: label_id=%s, occupancy_ratio=%.4f", frame, label_id, feat[-1])
         features.append(feat)
         y.append(int(label_id))
         frames.append(frame)
+
+    if n_missing_image:
+        logger.warning(
+            "%d frame bị bỏ qua vì thiếu/lỗi ảnh gốc trong %s — dữ liệu train nhỏ hơn dự kiến.",
+            n_missing_image, images_dir(location),
+        )
+    if not frames:
+        raise ValueError("Không còn frame nào có ảnh hợp lệ để xây dataset mật độ.")
 
     logger.info("Xây xong dataset mật độ: %d frame", len(frames))
     return np.stack(features), np.array(y), frames

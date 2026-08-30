@@ -112,7 +112,18 @@ src/
                               (NEG_PER_POS), ngưỡng IoU loại patch nền chồng
                               lấn box xe (NEG_MAX_IOU).
   geometry.py                hàm iou() — tính IoU giữa 2 box (x, y, w, h),
-                              dùng để loại patch nền vẽ đè lên box xe.
+                              dùng để loại patch nền vẽ đè lên box xe. Hàm
+                              non_max_suppression() (dùng trong detect.py) gộp
+                              các box trùng nhau về 1 box điểm cao nhất — loại
+                              theo IoU (NMS_IOU_THRESHOLD) HOẶC theo
+                              containment_ratio() (phần giao / diện tích box
+                              NHỎ HƠN, NMS_CONTAINMENT_THRESHOLD trong
+                              config.py) — containment cần thiết vì
+                              WINDOW_SIZES quét nhiều tỉ lệ khác nhau, 1 box
+                              nhỏ có thể nằm gần trọn trong 1 box to của CÙNG
+                              1 xe mà IoU vẫn thấp (diện tích chênh lệch
+                              nhiều), gây hiện tượng "khung chèn vào khung đã
+                              nhận diện" nếu chỉ xét IoU.
   image_browser.py           GUI Tkinter: duyệt list ảnh, chọn ảnh làm trung
                               tâm, next/back, vẽ/xoá box xe bằng chuột, bảng
                               hiển thị toạ độ box đã vẽ, nút Xác nhận/Đánh
@@ -227,8 +238,10 @@ src/
                               vùng loại trừ nếu có (tránh nhận nhầm vỉa hè/biển
                               hiệu/nhà cửa NGOÀI ROI lẫn vạch kẻ đường/mũi tên
                               BÊN TRONG ROI), vẽ viền ROI (xanh lá) + viền vùng
-                              loại trừ (cam) lên ảnh output để kiểm tra trực
-                              quan. Ghi thêm chỉ số mật độ dạng số (occupancy
+                              loại trừ (cam) lên ảnh outputs/detect_test/ để
+                              kiểm tra trực quan (ảnh outputs/detect_density/
+                              KHÔNG vẽ 2 viền này — chỉ box xe + chữ mật độ,
+                              gọn hơn để xem nhanh). Ghi thêm chỉ số mật độ dạng số (occupancy
                               ratio, 0..1) vào log và cột occupancy_ratio của
                               bảng tổng hợp, không chỉ nhãn phân loại — vẽ box
                               phát hiện được lên ảnh (lưu
@@ -261,13 +274,15 @@ src/
                               nhiều lần không lỗi (bỏ qua mục đã xoá).
 
 outputs/
-  detect_test/<location>/     ảnh test đã vẽ box xe phát hiện được (từ detect.py).
+  detect_test/<location>/     ảnh test đã vẽ box xe phát hiện được + viền ROI
+                              (xanh lá)/vùng loại trừ (cam) (từ detect.py).
   density_masks/<location>/   ảnh mask nhị phân (nền đen, box xe tô trắng) +
                               nhãn mật độ, PNG (không nén mất dữ liệu để mask
                               giữ đúng 2 màu, JPEG sẽ làm nhoè viền) — từ
                               detect.py.
   detect_density/<location>/  ảnh gốc + box xe + dòng chữ mật độ gộp chung 1
-                              ảnh — từ detect.py.
+                              ảnh (KHÔNG vẽ viền ROI/vùng loại trừ, khác
+                              detect_test/) — từ detect.py.
   logs/                       app.log.txt — 1 file DUY NHẤT dùng chung cho MỌI
                               script CLI (detect.py, train_svm.py,
                               train_density.py, import_dataset.py,

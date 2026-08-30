@@ -1,16 +1,18 @@
 {
-  "accuracy": 0.9576184640522876,
-  "precision": 0.9558044806517312,
-  "recall": 0.9595174810877122,
-  "f1": 0.9576573818998061,
-  "n_train": 78334,
-  "n_test": 19584,
+  "accuracy": 0.9583396995161702,
+  "precision": 0.9564154786150713,
+  "recall": 0.9601308525863832,
+  "f1": 0.9582695643301704,
+  "n_train": 78537,
+  "n_test": 19635,
   "n_positive_total": 48909,
-  "n_negative_total": 49009,
+  "n_negative_total": 49263,
   "n_frames": 2005,
   "pca_n_components": 128,
   "best_params": {
     "C": 10,
     "gamma": 0.001
-  }
+  },
+  "n_hard_neg": 354,
+  "hard_neg_sample_weight": 30.0
 }

@@ -25,6 +25,7 @@ from skimage.feature import hog
 from src.config import (
     DETECT_OUTPUT_DIR,
     HOG_PARAMS,
+    NMS_CONTAINMENT_THRESHOLD,
     NMS_IOU_THRESHOLD,
     PATCH_SIZE,
     SVM_SCORE_THRESHOLD,
@@ -119,21 +120,23 @@ def detect_image(image_path: str, bundle: dict, roi=None) -> list[tuple[tuple, f
         for box, score in zip(boxes, scores)
         if score > SVM_SCORE_THRESHOLD
     ]
-    detections = non_max_suppression(candidates, NMS_IOU_THRESHOLD)
+    detections = non_max_suppression(candidates, NMS_IOU_THRESHOLD, NMS_CONTAINMENT_THRESHOLD)
     logger.debug(
-        "%s: %d cửa sổ qua ngưỡng SVM (%.2f), còn %d sau NMS",
+        "%s: %d cửa sổ qua ngưỡng SVM (%.2f), còn %d sau NMS (IoU>%.2f hoặc containment>%.2f)",
         image_path, len(candidates), SVM_SCORE_THRESHOLD, len(detections),
+        NMS_IOU_THRESHOLD, NMS_CONTAINMENT_THRESHOLD,
     )
     return detections
 
 
-def _draw_boxes(img, detections: list[tuple[tuple, float]], roi=None):
+def _draw_boxes(img, detections: list[tuple[tuple, float]], roi=None, draw_roi: bool = True):
     out = img.copy()
     roi = roi or {}
-    if roi.get("include"):
-        cv2.polylines(out, [np.array(roi["include"], dtype=np.int32)], True, ROI_COLOR, 2)
-    for poly in roi.get("exclude") or []:
-        cv2.polylines(out, [np.array(poly, dtype=np.int32)], True, ROI_EXCLUDE_COLOR, 2)
+    if draw_roi:
+        if roi.get("include"):
+            cv2.polylines(out, [np.array(roi["include"], dtype=np.int32)], True, ROI_COLOR, 2)
+        for poly in roi.get("exclude") or []:
+            cv2.polylines(out, [np.array(poly, dtype=np.int32)], True, ROI_EXCLUDE_COLOR, 2)
     for (x, y, w, h), score in detections:
         cv2.rectangle(out, (x, y), (x + w, y + h), BOX_COLOR, 1)
     return out
@@ -160,8 +163,10 @@ def draw_detections(img, detections: list[tuple[tuple, float]], roi=None):
 
 def draw_detections_with_density(img, detections: list[tuple[tuple, float]], density_label: str, roi=None):
     """Giống draw_detections nhưng thêm dòng chữ mật độ — ảnh gốc + box xe + nhãn
-    mật độ trên cùng 1 ảnh (khác với draw_density_mask vẽ trên mask đen/trắng)."""
-    out = _draw_boxes(img, detections, roi)
+    mật độ trên cùng 1 ảnh (khác với draw_density_mask vẽ trên mask đen/trắng).
+    KHÔNG vẽ viền ROI/vùng loại trừ ở đây (khác draw_detections) — ảnh này dùng để
+    xem nhanh kết quả mật độ, không cần chi tiết debug vùng quét."""
+    out = _draw_boxes(img, detections, roi, draw_roi=False)
     return _draw_label_lines(out, [f"Mật độ: {density_label}"])
 
 

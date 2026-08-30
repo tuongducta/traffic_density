@@ -125,6 +125,14 @@ NEG_PER_POS = 1.0  # tỉ lệ số patch nền / số patch xe, tính riêng th
 NEG_MAX_IOU = 0.1  # patch nền bị loại nếu chồng lấn (IoU) với bất kỳ box xe nào > ngưỡng này
 NEG_SIZE_JITTER = (0.85, 1.15)  # co giãn ngẫu nhiên kích thước box nền quanh box xe cùng frame
 
+# Patch nền khoanh tay (nen_cung.csv, xem image_browser.py) chỉ chiếm ~0.1% tổng số
+# patch train (vd 100/98000) nên bị pha loãng gần như vô nghĩa nếu SVC coi mọi patch
+# nền như nhau — trọng số này nhân thêm vào riêng các patch đó lúc fit() để SVM phạt
+# nặng hơn nếu phân loại sai chúng, thử nghiệm 2026-08-29 sau khi thấy patch nền
+# ngẫu nhiên + class_weight="balanced" không đủ sửa lỗi nhận nhầm quầng sáng đèn pha
+# ban đêm (xem project memory). Tăng/giảm giá trị này để dò xem ảnh hưởng thế nào.
+HARD_NEG_SAMPLE_WEIGHT = 30.0
+
 RANDOM_STATE = 42
 
 # ---- Stage 5: phân loại mật độ (bình thường/đông xe/kẹt xe) từ mask nhị phân
@@ -145,4 +153,15 @@ DENSITY_PCA_N_COMPONENTS = 32
 WINDOW_SIZES = [(9, 16), (13, 22), (19, 31), (27, 42), (46, 54), (82, 94)]
 WINDOW_STRIDE_RATIO = 0.5  # bước trượt = tỉ lệ này * chiều rộng cửa sổ (tối thiểu 8px)
 SVM_SCORE_THRESHOLD = 0.6  # decision_function > ngưỡng này mới coi là "xe" (0 = biên phân loại)
-NMS_IOU_THRESHOLD = 0.3  # gộp các box trùng nhau nhiều (IoU > ngưỡng) về 1 box điểm cao nhất
+NMS_IOU_THRESHOLD = 0.2  # gộp các box trùng nhau nhiều (IoU > ngưỡng) về 1 box điểm cao nhất
+# WINDOW_SIZES quét nhiều tỉ lệ khác nhau nên 1 khung nhỏ có thể nằm gần trọn bên trong 1
+# khung to hơn của CÙNG 1 xe mà IoU vẫn thấp (vì diện tích 2 khung chênh lệch nhiều) — NMS
+# theo IoU thuần không loại được, gây "khung bị chèn vào khung đã nhận diện" (2 box cho 1
+# xe). Thêm điều kiện containment: loại khung nếu phần giao / diện tích khung NHỎ HƠN vượt
+# ngưỡng này, dù IoU thấp (xem containment_ratio trong src/geometry.py).
+# NMS_IOU_THRESHOLD hạ từ 0.3 xuống 0.2 và NMS_CONTAINMENT_THRESHOLD từ 0.7 xuống 0.55
+# (2026-08-29) sau khi thấy nhiều cặp box của CÙNG 1 xe (do quét nhiều tỉ lệ/vị trí cửa sổ
+# khác nhau) có IoU/containment nằm sát dưới ngưỡng cũ (vd IoU=0.278, containment=0.637)
+# nên không bị gộp — kiểm chứng trên nhiều ảnh: box trùng giảm rõ (vd 27->24, 21->18) mà
+# không làm mất xe ở ảnh kẹt xe có nhiều xe sát nhau thật (23->23, không đổi).
+NMS_CONTAINMENT_THRESHOLD = 0.55

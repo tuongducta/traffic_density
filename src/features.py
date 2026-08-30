@@ -7,6 +7,7 @@ import pandas as pd
 from skimage.feature import hog
 
 from src.config import (
+    HARD_NEG_SAMPLE_WEIGHT,
     HOG_PARAMS,
     NEG_MAX_IOU,
     NEG_PER_POS,
@@ -124,8 +125,11 @@ def compute_hog(patch_gray: np.ndarray) -> np.ndarray:
 
 
 def build_dataset(location: str):
-    """Trả (X, y, meta): X là ma trận đặc trưng HOG thô (chưa scale/PCA), y là
-    nhãn 0=nền/1=xe, meta là list[(frame, box, label)] để truy vết từng patch."""
+    """Trả (X, y, meta, sample_weight): X là ma trận đặc trưng HOG thô (chưa
+    scale/PCA), y là nhãn 0=nền/1=xe, meta là list[(frame, box, label)] để truy vết
+    từng patch, sample_weight là trọng số dùng lúc SVC.fit() — mặc định 1.0, riêng
+    patch nền khoanh tay (hard-negative) có trọng số HARD_NEG_SAMPLE_WEIGHT để không
+    bị pha loãng giữa hàng chục nghìn patch nền tự sinh ngẫu nhiên."""
     df = load_labeled_boxes(location)
     rng = np.random.default_rng(RANDOM_STATE)
     roi = load_roi(location)
@@ -146,9 +150,10 @@ def build_dataset(location: str):
             features.append(compute_hog(patch))
             labels.append(0)
             meta.append((frame_name, box, 0))
+            weights.append(HARD_NEG_SAMPLE_WEIGHT)
             n_hard_neg += 1
 
-    features, labels, meta = [], [], []
+    features, labels, meta, weights = [], [], [], []
     processed_frames = set()
     n_missing_image = 0
     for frame_name, group in df.groupby("frame"):
@@ -175,6 +180,7 @@ def build_dataset(location: str):
             features.append(compute_hog(patch))
             labels.append(1)
             meta.append((frame_name, box, 1))
+            weights.append(1.0)
 
         n_neg = max(1, round(len(pos_boxes) * NEG_PER_POS))
         neg_boxes = _sample_negative_boxes(pos_boxes, img_w, img_h, n_neg, rng, roi)
@@ -185,6 +191,7 @@ def build_dataset(location: str):
             features.append(compute_hog(patch))
             labels.append(0)
             meta.append((frame_name, box, 0))
+            weights.append(1.0)
 
         _add_hard_neg(frame_name, gray)
         logger.debug(
@@ -224,7 +231,7 @@ def build_dataset(location: str):
         "Xây xong dataset xe/nền: %d patch (%d xe, %d nền) từ %d frame",
         len(labels), n_pos, n_neg, df["frame"].nunique(),
     )
-    return np.stack(features), np.array(labels), meta
+    return np.stack(features), np.array(labels), meta, np.array(weights)
 
 
 def fit_scaler_pca(X: np.ndarray, n_components: int):

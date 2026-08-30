@@ -19,6 +19,7 @@ from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.svm import SVC
 
 from src.config import (
+    HARD_NEG_SAMPLE_WEIGHT,
     HOG_PARAMS,
     PATCH_SIZE,
     PCA_N_COMPONENTS,
@@ -38,12 +39,13 @@ logger = logging.getLogger(__name__)
 def train(location: str):
     setup_logger("train_svm", location)
     logger.info("Đang xây dataset patch xe/nền từ box đã Xác nhận cho '%s'...", location)
-    X, y, meta = build_dataset(location)
+    X, y, meta, sample_weight = build_dataset(location)
     n_pos, n_neg = int((y == 1).sum()), int((y == 0).sum())
     n_frames = len({frame for frame, _, _ in meta})
+    n_hard_neg = int((sample_weight != 1.0).sum())
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=RANDOM_STATE, stratify=y
+    X_train, X_test, y_train, y_test, w_train, _w_test = train_test_split(
+        X, y, sample_weight, test_size=0.2, random_state=RANDOM_STATE, stratify=y
     )
     logger.info("Chia train/test: %d train, %d test", len(y_train), len(y_test))
 
@@ -53,8 +55,8 @@ def train(location: str):
     # Dò tham số (C, gamma) trên 1 mẫu con để nhanh hơn nếu dataset lớn — model CUỐI
     # vẫn train lại trên toàn bộ X_train_pca/y_train bên dưới, không mất dữ liệu.
     if len(y_train) > SVM_GRID_SEARCH_SUBSAMPLE:
-        X_search, _, y_search, _ = train_test_split(
-            X_train_pca, y_train,
+        X_search, _, y_search, _, w_search, _ = train_test_split(
+            X_train_pca, y_train, w_train,
             train_size=SVM_GRID_SEARCH_SUBSAMPLE, random_state=RANDOM_STATE, stratify=y_train,
         )
         logger.info(
@@ -62,7 +64,7 @@ def train(location: str):
             len(y_train), len(y_search),
         )
     else:
-        X_search, y_search = X_train_pca, y_train
+        X_search, y_search, w_search = X_train_pca, y_train, w_train
 
     param_grid = {"C": [1, 10, 100], "gamma": ["scale", 0.01, 0.001]}
     cv_folds = min(SVM_GRID_SEARCH_CV, min((y_search == c).sum() for c in (0, 1)))
@@ -70,12 +72,12 @@ def train(location: str):
         SVC(kernel="rbf", class_weight="balanced"), param_grid, cv=max(cv_folds, 2), n_jobs=-1
     )
     logger.info("Chạy GridSearchCV (cv=%d) trên param_grid=%s", max(cv_folds, 2), param_grid)
-    grid.fit(X_search, y_search)
+    grid.fit(X_search, y_search, sample_weight=w_search)
     logger.info("Best params (dò trên mẫu con): %s", grid.best_params_)
 
     logger.info("Train lại SVM với best params trên toàn bộ %d mẫu train...", len(y_train))
     svm = SVC(kernel="rbf", class_weight="balanced", **grid.best_params_)
-    svm.fit(X_train_pca, y_train)
+    svm.fit(X_train_pca, y_train, sample_weight=w_train)
 
     y_pred = svm.predict(X_test_pca)
     report = {
@@ -90,6 +92,8 @@ def train(location: str):
         "n_frames": n_frames,
         "pca_n_components": int(pca.n_components_),
         "best_params": grid.best_params_,
+        "n_hard_neg": n_hard_neg,
+        "hard_neg_sample_weight": HARD_NEG_SAMPLE_WEIGHT,
     }
     logger.info("Kết quả đánh giá:\n%s", json.dumps(report, ensure_ascii=False, indent=2))
 
