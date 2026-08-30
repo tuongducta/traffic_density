@@ -1,5 +1,9 @@
+import hashlib
 import json
 import logging
+import multiprocessing
+import os
+from concurrent.futures import ProcessPoolExecutor
 
 import cv2
 import numpy as np
@@ -171,14 +175,225 @@ def augment_positive_patch(patch: np.ndarray, rng) -> np.ndarray:
     return np.asarray(image * 255.0, dtype=np.uint8)
 
 
-def build_dataset(location: str, augment_frames: set[str] | None = None):
+def _frame_seed_sequence(frame_name: str) -> np.random.SeedSequence:
+    """Seed xác định (không phụ thuộc thứ tự chạy) cho RNG của 1 frame khi dựng
+    dataset song song — dùng md5(frame_name) thay vì hash() built-in vì hash()
+    của Python bị random hoá ngẫu nhiên giữa các lần chạy process (PYTHONHASHSEED)."""
+    digest = hashlib.md5(frame_name.encode("utf-8")).digest()
+    entropy = int.from_bytes(digest[:8], "big")
+    return np.random.SeedSequence([RANDOM_STATE, entropy & 0xFFFFFFFF, (entropy >> 32) & 0xFFFFFFFF])
+
+
+def _build_labeled_frame(
+    location: str, frame_name: str, pos_boxes: list, hard_neg_boxes: list, do_augment: bool
+) -> dict:
+    """Sinh toàn bộ patch (xe + nền tự sinh + nền khoanh tay) của MỘT frame đã gán
+    nhãn box xe — chạy trong worker process khi build_dataset(workers != 1). Mỗi
+    frame độc lập hoàn toàn với frame khác (đọc ảnh riêng, RNG seed riêng) nên an
+    toàn khi chạy song song."""
+    result = {
+        "features": [], "labels": [], "meta": [],
+        "missing_image": False, "out_of_roi": 0, "n_hard_neg": 0, "dropped_patches": 0,
+    }
+    img_path = images_dir(location) / frame_name
+    if not img_path.exists():
+        result["missing_image"] = True
+        return result
+
+    rng = np.random.default_rng(_frame_seed_sequence(frame_name))
+    roi = load_roi(location)
+    gray = _to_gray(img_path)
+    img_h, img_w = gray.shape
+
+    for box in pos_boxes:
+        if not box_in_roi(box, roi):
+            result["out_of_roi"] += 1
+        patch = _crop_resize(gray, box)
+        if patch is None:
+            result["dropped_patches"] += 1
+            continue
+        result["features"].append(compute_hog(patch))
+        result["labels"].append(1)
+        result["meta"].append((frame_name, box, 1))
+        if do_augment and rng.random() < POS_AUGMENTATION_RATE:
+            for _ in range(POS_AUGMENTATIONS_PER_PATCH):
+                augmented = augment_positive_patch(patch, rng)
+                result["features"].append(compute_hog(augmented))
+                result["labels"].append(1)
+                result["meta"].append((frame_name, box, 1))
+
+    n_neg = max(1, round(len(pos_boxes) * NEG_PER_POS))
+    neg_boxes = _sample_negative_boxes(pos_boxes, img_w, img_h, n_neg, rng, roi)
+    for box in neg_boxes:
+        patch = _crop_resize(gray, box)
+        if patch is None:
+            continue
+        result["features"].append(compute_hog(patch))
+        result["labels"].append(0)
+        result["meta"].append((frame_name, box, 0))
+
+    for box in hard_neg_boxes:
+        patch = _crop_resize(gray, box)
+        if patch is None:
+            result["dropped_patches"] += 1
+            continue
+        result["features"].append(compute_hog(patch))
+        result["labels"].append(0)
+        result["meta"].append((frame_name, box, 0))
+        result["n_hard_neg"] += 1
+
+    return result
+
+
+def _build_hard_neg_only_frame(location: str, frame_name: str, hard_neg_boxes: list) -> dict:
+    """Frame chỉ có patch nền khoanh tay, chưa có box xe nào."""
+    result = {
+        "features": [], "labels": [], "meta": [],
+        "missing_image": False, "out_of_roi": 0, "n_hard_neg": 0, "dropped_patches": 0,
+    }
+    img_path = images_dir(location) / frame_name
+    if not img_path.exists():
+        result["missing_image"] = True
+        return result
+
+    gray = _to_gray(img_path)
+    for box in hard_neg_boxes:
+        patch = _crop_resize(gray, box)
+        if patch is None:
+            result["dropped_patches"] += 1
+            continue
+        result["features"].append(compute_hog(patch))
+        result["labels"].append(0)
+        result["meta"].append((frame_name, box, 0))
+        result["n_hard_neg"] += 1
+    return result
+
+
+def _build_background_frame(location: str, frame_name: str, size_pool: list) -> dict:
+    """Frame đã xác nhận không có phương tiện (data/vehicle_boxes/background_frames.csv)."""
+    result = {
+        "features": [], "labels": [], "meta": [],
+        "missing_image": False, "out_of_roi": 0, "n_hard_neg": 0, "dropped_patches": 0,
+    }
+    img_path = images_dir(location) / frame_name
+    if not img_path.exists():
+        result["missing_image"] = True
+        return result
+
+    rng = np.random.default_rng(_frame_seed_sequence(frame_name))
+    roi = load_roi(location)
+    gray = _to_gray(img_path)
+    img_h, img_w = gray.shape
+    boxes = _sample_negative_boxes([], img_w, img_h, BACKGROUND_NEGATIVES_PER_FRAME, rng, roi, size_pool)
+    for box in boxes:
+        result["features"].append(compute_hog(_crop_resize(gray, box)))
+        result["labels"].append(0)
+        result["meta"].append((frame_name, box, 0))
+    return result
+
+
+def _run_frame_task(task: tuple) -> dict:
+    """Điểm vào duy nhất cho ProcessPoolExecutor — nhận 1 tuple picklable, gọi
+    đúng hàm dựng patch theo loại frame (kind ở phần tử đầu)."""
+    kind = task[0]
+    if kind == "labeled":
+        _, location, frame_name, pos_boxes, hard_neg_boxes, do_augment = task
+        return _build_labeled_frame(location, frame_name, pos_boxes, hard_neg_boxes, do_augment)
+    if kind == "hard_neg_only":
+        _, location, frame_name, hard_neg_boxes = task
+        return _build_hard_neg_only_frame(location, frame_name, hard_neg_boxes)
+    _, location, frame_name, size_pool = task
+    return _build_background_frame(location, frame_name, size_pool)
+
+
+def _build_dataset_parallel(
+    location: str,
+    df: pd.DataFrame,
+    hard_neg: dict,
+    background_frames: list,
+    augment_frames: set[str] | None,
+    workers: int,
+) -> tuple:
+    workers = (os.cpu_count() or 1) if workers <= 0 else workers
+    processed_frames = set()
+    tasks = []
+    for frame_name, group in df.groupby("frame"):
+        processed_frames.add(frame_name)
+        pos_boxes = list(group[["x", "y", "w", "h"]].itertuples(index=False, name=None))
+        do_augment = bool(augment_frames and frame_name in augment_frames)
+        tasks.append(("labeled", location, frame_name, pos_boxes, hard_neg.get(frame_name, []), do_augment))
+
+    for frame_name in set(hard_neg) - processed_frames:
+        tasks.append(("hard_neg_only", location, frame_name, hard_neg[frame_name]))
+
+    n_background_overlap = 0
+    size_pool = list(df[["w", "h"]].itertuples(index=False, name=None))
+    for frame_name in background_frames:
+        if frame_name in processed_frames:
+            n_background_overlap += 1
+            continue
+        tasks.append(("background", location, frame_name, size_pool))
+    if n_background_overlap:
+        logger.warning(
+            "%d frame vừa có box xe vừa nằm trong background_frames.csv — bỏ nhãn nền.",
+            n_background_overlap,
+        )
+
+    logger.info("Dựng dataset song song với %d worker process trên %d frame...", workers, len(tasks))
+    features, labels, meta = [], [], []
+    n_missing_image = n_out_of_roi = n_hard_neg = n_dropped_patches = 0
+    # spawn (không phải fork mặc định trên Linux/Colab) để tránh worker kế thừa
+    # CUDA context của process cha khi script chạy dưới --gpu/cuml.accel — CUDA
+    # không an toàn khi fork().
+    mp_context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=workers, mp_context=mp_context) as executor:
+        for result in executor.map(_run_frame_task, tasks):
+            if result["missing_image"]:
+                n_missing_image += 1
+                continue
+            features.extend(result["features"])
+            labels.extend(result["labels"])
+            meta.extend(result["meta"])
+            n_out_of_roi += result["out_of_roi"]
+            n_hard_neg += result["n_hard_neg"]
+            n_dropped_patches += result["dropped_patches"]
+
+    if n_dropped_patches:
+        logger.warning(
+            "%d patch (xe/nền khoanh tay) nằm hoàn toàn ngoài ảnh đã bị bỏ qua — "
+            "chạy lại với workers=1 để xem log chi tiết từng box.",
+            n_dropped_patches,
+        )
+    return features, labels, meta, n_missing_image, n_out_of_roi, n_hard_neg
+
+
+def build_dataset(location: str, augment_frames: set[str] | None = None, workers: int = 1):
     """Trả (X, y, meta): X là ma trận đặc trưng HOG thô (chưa scale/PCA), y là
-    nhãn 0=nền/1=xe, meta là list[(frame, box, label)] để truy vết từng patch."""
+    nhãn 0=nền/1=xe, meta là list[(frame, box, label)] để truy vết từng patch.
+
+    workers=1 (mặc định): vòng lặp tuần tự như cũ, bit-for-bit giống các phiên
+    bản trước (dễ debug, log chi tiết từng box bị bỏ qua). workers>1 (hoặc <=0
+    = dùng hết os.cpu_count()): mỗi frame độc lập với frame khác (đọc ảnh + trích
+    HOG riêng) nên dựng song song bằng process pool — đây là bước CHẬM NHẤT khi
+    train (HOG là vòng lặp Python/CPU thuần, GPU/--gpu không giúp được), phù hợp
+    tận dụng nhiều CPU core của máy Colab. RNG khi workers>1 seed theo hash tên
+    frame (không theo thứ tự), nên KHÔNG sinh đúng cùng box nền/augmentation với
+    nhánh tuần tự — hai nhánh cho kết quả tương đương về thống kê, không giống
+    tuyệt đối từng mẫu."""
     df = load_labeled_boxes(location)
-    rng = np.random.default_rng(RANDOM_STATE)
     roi = load_roi(location)
     hard_neg = load_hard_negative_boxes(location)
     background_frames = load_background_frames(location)
+
+    if workers != 1:
+        features, labels, meta, n_missing_image, n_out_of_roi, n_hard_neg = _build_dataset_parallel(
+            location, df, hard_neg, background_frames, augment_frames, workers
+        )
+        return _finish_build_dataset(
+            location, df, features, labels, meta, n_missing_image, n_out_of_roi, n_hard_neg
+        )
+
+    rng = np.random.default_rng(RANDOM_STATE)
     n_out_of_roi = 0
     n_hard_neg = 0
 
@@ -284,6 +499,13 @@ def build_dataset(location: str, augment_frames: set[str] | None = None):
             labels.append(0)
             meta.append((frame_name, box, 0))
 
+    return _finish_build_dataset(location, df, features, labels, meta, n_missing_image, n_out_of_roi, n_hard_neg)
+
+
+def _finish_build_dataset(
+    location: str, df: pd.DataFrame, features: list, labels: list, meta: list,
+    n_missing_image: int, n_out_of_roi: int, n_hard_neg: int,
+) -> tuple:
     if n_missing_image:
         logger.warning(
             "%d frame bị bỏ qua vì thiếu ảnh gốc trong %s — dữ liệu train nhỏ hơn dự kiến.",

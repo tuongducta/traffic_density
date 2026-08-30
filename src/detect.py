@@ -16,6 +16,7 @@ Chạy:
 import argparse
 import csv
 import logging
+import multiprocessing
 import os
 import shutil
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -375,8 +376,13 @@ def run(location: str, workers: int = 1, move_processed: bool = False):
         workers = os.cpu_count() or 1 if workers <= 0 else workers
         logger.info("Chạy song song %d process (mỗi process xử lý riêng từng frame)", workers)
         results: list[tuple[str, int, str, float] | None] = [None] * len(frames)
+        # spawn (không phải fork mặc định trên Linux/Colab) để tránh worker kế
+        # thừa CUDA context của process cha khi script chạy dưới --gpu/cuml.accel —
+        # CUDA không an toàn khi fork().
+        mp_context = multiprocessing.get_context("spawn")
         with ProcessPoolExecutor(
-            max_workers=workers, initializer=_init_worker, initargs=(location, processed_dir)
+            max_workers=workers, mp_context=mp_context,
+            initializer=_init_worker, initargs=(location, processed_dir),
         ) as executor:
             future_to_index = {
                 executor.submit(_detect_one_frame, str(frame_path)): i

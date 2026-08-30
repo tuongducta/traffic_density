@@ -95,12 +95,12 @@ def search_subset(X, y, groups):
     return X[selected], y[selected], [groups[i] for i in selected]
 
 
-def train(location: str):
+def train(location: str, workers: int = 1):
     setup_logger("train_svm", location)
     boxes_df = load_labeled_boxes(location)
     train_frames, holdout_frames = split_frames(boxes_df["frame"].tolist())
     logger.info("Đang xây dataset patch xe/nền từ box đã Xác nhận cho '%s'...", location)
-    X, y, meta = build_dataset(location, augment_frames=train_frames)
+    X, y, meta = build_dataset(location, augment_frames=train_frames, workers=workers)
     n_pos, n_neg = int((y == 1).sum()), int((y == 0).sum())
     n_frames = len({frame for frame, _, _ in meta})
     hard_negative_count = sum(len(value) for value in load_hard_negative_boxes(location).values())
@@ -202,8 +202,18 @@ def train(location: str):
 def main():
     parser = argparse.ArgumentParser(description="Train SVM nhận diện xe từ box đã gán nhãn.")
     parser.add_argument("--location", default="DiaChi1")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help=(
+            "Số process chạy song song khi trích đặc trưng HOG (bước dựng dataset), "
+            "mỗi process xử lý riêng từng frame (mặc định 1 = chạy tuần tự như cũ). "
+            "<= 0 = dùng toàn bộ os.cpu_count()."
+        ),
+    )
     args = parser.parse_args()
-    train(args.location)
+    train(args.location, args.workers)
 
 
 if __name__ == "__main__":
